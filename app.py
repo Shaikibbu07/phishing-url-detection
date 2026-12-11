@@ -44,8 +44,12 @@ app.add_middleware(
 
 
 def get_pipeline():
-    if not os.path.exists(MODEL_PATH):
-        retrain_pipeline(model_save_path=MODEL_PATH)
+    if os.path.exists(MODEL_PATH):
+        try:
+            return joblib.load(MODEL_PATH)
+        except Exception:
+            pass
+    retrain_pipeline(model_save_path=MODEL_PATH)
     return joblib.load(MODEL_PATH)
 
 
