@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+plots/
+plots_v2/
+*.pdf
+*.html
+*.md
+.git/

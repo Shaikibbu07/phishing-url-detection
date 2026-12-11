@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBERGUARD // AI — Phishing URL &amp; Multi-Stage Threat Correlation</title>
+    <style>
+        :root {
+            --bg-void: #050711;
+            --bg-panel: rgba(11, 16, 33, 0.86);
+            --bg-inset: #070b18;
+            --border-subtle: rgba(56, 189, 248, 0.16);
+            --border-bright: rgba(0, 240, 255, 0.42);
+            --cyan: #00f0ff;
+            --cyan-soft: rgba(0, 240, 255, 0.14);
+            --magenta: #ff2a85;
+            --magenta-soft: rgba(255, 42, 133, 0.15);
+            --emerald: #00ffa3;
+            --emerald-soft: rgba(0, 255, 163, 0.14);
+            --violet: #a855f7;
+            --violet-soft: rgba(168, 85, 247, 0.15);
+            --amber: #ffb800;
+            --amber-soft: rgba(255, 184, 0, 0.15);
+            --text-primary: #eef2ff;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --mono: "JetBrains Mono", "SF Mono", "Fira Code", Menlo, Consolas, monospace;
+            --sans: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-void);
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(0, 240, 255, 0.09) 0%, transparent 36%),
+                radial-gradient(circle at 88% 14%, rgba(168, 85, 247, 0.10) 0%, transparent 38%),
+                radial-gradient(circle at 50% 95%, rgba(255, 42, 133, 0.07) 0%, transparent 40%),
+                linear-gradient(rgba(0, 240, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+            color: var(--text-primary);
+            font-family: var(--sans);
+            min-height: 100vh;
+            padding-bottom: 56px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Top Command Bar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(5, 7, 17, 0.88);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+            padding: 12px 28px;
+        }
+        .nav-inner {
+            max-width: 1240px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+        .brand-emblem {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.24));
+            border: 1px solid var(--border-bright);
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .brand-title {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 1.4px;
+            background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 55%, var(--violet) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.7px;
+            color: var(--emerald);
+        }
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 8px var(--emerald);
+            animation: pulseGlow 2s infinite;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.55; transform: scale(0.82); }
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+            background: rgba(7, 11, 24, 0.9);
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid transparent;
+            padding: 8px 14px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.18s ease;
+            letter-spacing: 0.2px;
+        }
+        .tab-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(168, 85, 247, 0.24));
+            color: var(--cyan);
+            border-color: var(--border-bright);
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px 24px 0 24px;
+        }
+
+        /* Cyber-Funk Glass Cards */
+        .card {
+            position: relative;
+            background: var(--bg-panel);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 14px 38px rgba(0, 0, 0, 0.42);
+            overflow: hidden;
+        }
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 20px; right: 20px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.55), rgba(168, 85, 247, 0.55), transparent);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .card-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            line-height: 1.45;
+        }
+        .tag-chip {
+            font-family: var(--mono);
+            font-size: 10.5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--cyan-soft);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            letter-spacing: 0.4px;
+        }
+
+        /* Inputs & Buttons */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .url-input, textarea.cyber-area, select.url-input {
+            flex: 1;
+            min-width: 220px;
+            background: var(--bg-inset);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 11px;
+            padding: 12px 15px;
+            color: #f8fafc;
+            font-family: var(--mono);
+            font-size: 13px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .url-input:focus, textarea.cyber-area:focus, select.url-input:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--cyan) 0%, #3b82f6 55%, var(--violet) 100%);
+            color: #030712;
+            font-weight: 800;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 11px;
+            cursor: pointer;
+            font-size: 13px;
+            letter-spacing: 0.35px;
+            box-shadow: 0 6px 20px rgba(0, 240, 255, 0.22);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 26px rgba(0, 240, 255, 0.34);
+        }
+        .btn-amber {
+            background: linear-gradient(135deg, #ffb800, #f97316);
+            box-shadow: 0 6px 20px rgba(255, 184, 0, 0.22);
+        }
+        .btn-emerald {
+            background: linear-gradient(135deg, var(--emerald), #06b6d4);
+            box-shadow: 0 6px 20px rgba(0, 255, 163, 0.20);
+        }
+        .btn-violet {
+            background: linear-gradient(135deg, var(--violet), var(--magenta));
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.25);
+        }
+
+        .sample-btns {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 12px;
+        }
+        .sample-btn {
+            background: rgba(15, 23, 42, 0.9);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            padding: 7px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.15s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sample-btn:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(0, 240, 255, 0.08);
+        }
+
+        /* KPI Telemetry Grid */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-box {
+            background: var(--bg-inset);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+        .stat-label {
+            font-family: var(--mono);
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            margin-bottom: 10px;
+        }
+        .stat-val {
+            font-family: var(--mono);
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--cyan);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .gauge-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .progress-bg {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.8);
+            height: 6px;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--emerald), var(--amber), var(--magenta));
+            width: 0%;
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 13px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 12.5px;
+            letter-spacing: 0.4px;
+        }
+        .badge-phishing {
+            background: var(--magenta-soft);
+            color: #ff6aa8;
+            border: 1px solid rgba(255, 42, 133, 0.48);
+            box-shadow: 0 0 18px rgba(255, 42, 133, 0.16);
+        }
+        .badge-legit {
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            border: 1px solid rgba(0, 255, 163, 0.45);
+            box-shadow: 0 0 18px rgba(0, 255, 163, 0.14);
+        }
+        .badge-crit { background: var(--magenta-soft); color: #ff6aa8; border: 1px solid rgba(255, 42, 133, 0.5); padding: 3px 9px; font-size: 10.5px; border-radius: 6px; font-weight: 700; font-family: var(--mono); }
+        .badge-high { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(255, 184, 0, 0.5); padding: 3px 9px; font-size: 10.5px; border-radius: 6px; font-weight: 700; font-family: var(--mono); }
+        .badge-low { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(0, 255, 163, 0.42); padding: 3px 9px; font-size: 10.5px; border-radius: 6px; font-weight: 700; font-family: var(--mono); }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        /* XAI Bars */
+        .factor-item {
+            background: var(--bg-inset);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            padding: 11px 13px;
+            border-radius: 10px;
+            margin-bottom: 9px;
+        }
+        .factor-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 12.5px;
+        }
+        .factor-bar-track {
+            height: 4px;
+            background: rgba(30, 41, 59, 0.75);
+            border-radius: 999px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .factor-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+        .factor-score {
+            background: var(--magenta-soft);
+            color: #ff6aa8;
+            border: 1px solid rgba(255, 42, 133, 0.35);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .factor-safe {
+            background: var(--emerald-soft);
+            color: var(--emerald);
+            border: 1px solid rgba(0, 255, 163, 0.35);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        /* 26-Feature Matrix */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            max-height: 315px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .feature-cell {
+            background: var(--bg-inset);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            padding: 8px 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .feature-cell.active-flag {
+            border-color: rgba(0, 240, 255, 0.35);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--mono);
+            font-size: 12px;
+            text-align: left;
+            font-variant-numeric: tabular-nums;
+        }
+        th {
+            background: var(--bg-inset);
+            color: var(--text-muted);
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 10.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+        td {
+            padding: 11px 12px;
+            border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+            vertical-align: middle;
+        }
+        tr:hover td {
+            background: rgba(0, 240, 255, 0.03);
+        }
+        tr.best-row td {
+            background: rgba(0, 240, 255, 0.08);
+            font-weight: 700;
+        }
+
+        /* Knowledge Graph Canvas & Inspector */
+        .kg-canvas-wrap {
+            background: radial-gradient(circle at 50% 35%, rgba(0, 240, 255, 0.05), rgba(5, 7, 17, 0.96));
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px;
+            overflow-x: auto;
+        }
+        .chain-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--violet-soft);
+            border: 1px solid rgba(168, 85, 247, 0.45);
+            color: #e9d5ff;
+            padding: 6px 13px;
+            border-radius: 999px;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            margin-right: 8px;
+            margin-bottom: 10px;
+        }
+        .kg-inspector {
+            margin-top: 12px;
+            background: var(--bg-inset);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 12.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        /* Upload Dropzone */
+        .dropzone {
+            background: var(--bg-inset);
+            border: 1.5px dashed rgba(0, 240, 255, 0.35);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 14px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .dropzone:hover {
+            border-color: var(--cyan);
+            background: rgba(0, 240, 255, 0.04);
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-inner">
+            <div class="brand">
+                <div class="brand-emblem">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="#00f0ff" stroke-width="1.8" fill="rgba(0,240,255,0.14)"/>
+                        <path d="M9 12.2L11 14.2L15.2 9.8" stroke="#00ffa3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">CYBERGUARD // AI</div>
+                    <div class="brand-meta">
+                        <span class="pulse-dot"></span>
+                        <span id="navModelStatus">SOC ENGINE ONLINE · 26-D VECTOR + KG</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nav-tabs">
+                <button type="button" onclick="switchTab('single')" id="tab-single" class="tab-btn active">Single Inspector</button>
+                <button type="button" onclick="switchTab('kg')" id="tab-kg" class="tab-btn">Knowledge Graph</button>
+                <button type="button" onclick="switchTab('train')" id="tab-train" class="tab-btn">Train &amp; Upload</button>
+                <button type="button" onclick="switchTab('robustness')" id="tab-robustness" class="tab-btn">Attack Simulator</button>
+                <button type="button" onclick="switchTab('benchmark')" id="tab-benchmark" class="tab-btn">Model Matrix</button>
+                <button type="button" onclick="switchTab('batch')" id="tab-batch" class="tab-btn">Batch Scanner</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- TAB 1: SINGLE URL INSPECTOR -->
+        <div id="view-single">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">⚡ Real-Time 26-Vector URL Threat Inspector</div>
+                        <div class="card-sub">Zero-dependency lexical, protocol, Shannon-entropy, and XAI attribution in sub-millisecond inference.</div>
+                    </div>
+                    <span class="tag-chip">NO WHOIS / NO DNS LATENCY</span>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="urlInput" class="url-input"
+                        oninput="onUrlInputChange()"
+                        onpaste="onUrlPaste()"
+                        onkeydown="if(event.key==='Enter'){ event.preventDefault(); analyzeSingleURL(); }"
+                        placeholder="http://paypal.com.verify-account.suspicious-domain.xyz/login"
+                        value="http://paypal.com.verify-account.suspicious-domain.xyz/login">
+                    <button type="button" onclick="analyzeSingleURL()" id="singleBtn" class="btn-primary">Scan URL</button>
+                </div>
+
+                <div class="sample-btns">
+                    <span style="color: var(--text-muted); font-family: var(--mono); font-size: 11px;">QUICK PROBES:</span>
+                    <button type="button" onclick="setSample('http://paypal.com.verify-account.suspicious-domain.xyz/login')" class="sample-btn" style="color: #ff6aa8;">⚠ Brand Spoof</button>
+                    <button type="button" onclick="setSample('https://icici-kyc-update-alert.vercel.app/login')" class="sample-btn" style="color: var(--amber);">☁ Cloud Phish (.vercel)</button>
+                    <button type="button" onclick="setSample('https://google.com/search?q=cybersecurity')" class="sample-btn" style="color: var(--emerald);">✓ Trusted Domain</button>
+                    <button type="button" onclick="setSample('http://bit.ly/3xYz9aK?redirect=fakebanklogin')" class="sample-btn" style="color: var(--cyan);">🔗 Shortener Redirect</button>
+                    <button type="button" onclick="exportThreatReport('single')" class="sample-btn" style="margin-left:auto;">⬇ Export JSON Report</button>
+                </div>
+            </div>
+
+            <div id="singleResults" class="card">
+                <div class="grid-4">
+                    <div class="stat-box">
+                        <div class="stat-label">Classification Verdict</div>
+                        <div>
+                            <div id="verdictBadge" class="badge badge-phishing">⚠ PHISHING THREAT</div>
+                            <div id="riskLevelSub" style="font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-top: 8px;">SEVERITY: HIGH RISK</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-box">
+                        <div class="stat-label">Phishing Probability</div>
+                        <div class="gauge-row">
+                            <svg width="56" height="56" viewBox="0 0 60 60">
+                                <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6"/>
+                                <circle id="riskGaugeCircle" cx="30" cy="30" r="24" fill="none" stroke="#ff2a85" stroke-width="6"
+                                    stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0" transform="rotate(-90 30 30)"/>
+                            </svg>
+                            <div>
+                                <div id="riskPercent" class="stat-val">100.0%</div>
+                            </div>
+                        </div>
+                        <div class="progress-bg"><div id="riskBar" class="progress-fill" style="width: 100%;"></div></div>
+                    </div>
+
+                    <div class="stat-box">
+                        <div class="stat-label">Inference Latency</div>
+                        <div id="latencyValue" class="stat-val" style="color: var(--violet);">0.12 ms</div>
+                        <div style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); margin-top: 6px;">REAL-TIME STREAM READY</div>
+                    </div>
+
+                    <div class="stat-box">
+                        <div class="stat-label">Active ML Engine</div>
+                        <div id="modelInfo" style="font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--emerald); margin-top: 2px;">Random Forest</div>
+                        <div id="sanitizedPreview" style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Sanitized URL verified</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div>
+                        <div style="font-weight: 700; font-size: 13.5px; margin-bottom: 12px; color: var(--cyan); letter-spacing: 0.3px;">
+                            🧠 Explainable AI (XAI) Feature Attribution
+                        </div>
+                        <div id="riskFactorsContainer"></div>
+                    </div>
+
+                    <div>
+                        <div style="font-weight: 700; font-size: 13.5px; margin-bottom: 12px; color: var(--violet); letter-spacing: 0.3px;">
+                            📐 Extracted 26 Feature Metrics (X ∈ ℝ²⁶)
+                        </div>
+                        <div id="featureMetricsGrid" class="feature-grid"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: MULTI-STAGE KNOWLEDGE GRAPH & CORRELATION -->
+        <div id="view-kg" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title" style="color: var(--cyan);">🕸 Multi-Stage Attack Correlation &amp; Knowledge Graph</div>
+                        <div class="card-sub">Links phishing URL compromises and host/network telemetry using sliding temporal decay (Eq. 8) and node criticality ranking (Eq. 9).</div>
+                    </div>
+                    <span class="tag-chip">MITRE ATT&amp;CK 5-STAGE</span>
+                </div>
+
+                <div class="input-group">
+                    <label style="font-family: var(--mono); font-size: 11.5px; color: var(--text-muted);">
+                        WINDOW Δt (s):
+                        <input type="number" id="kgDeltaT" class="url-input" style="width: 105px; flex: none; margin-left: 6px;" value="1800" min="60" max="86400">
+                    </label>
+                    <label style="font-family: var(--mono); font-size: 11.5px; color: var(--text-muted);">
+                        THRESHOLD τ_corr:
+                        <input type="number" id="kgTau" class="url-input" style="width: 90px; flex: none; margin-left: 6px;" value="0.35" min="0.05" max="0.99" step="0.05">
+                    </label>
+                    <button type="button" onclick="loadSampleCorrelation()" class="btn-primary">Correlate Stream</button>
+                    <button type="button" onclick="resetSampleScenario()" class="sample-btn">↺ Reset 5-Stage APT Scenario</button>
+                    <button type="button" onclick="exportThreatReport('kg')" class="sample-btn">⬇ Export KG Report</button>
+                </div>
+
+                <div style="border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 6px;">
+                    <div style="font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--violet); margin-bottom: 8px; letter-spacing: 0.5px;">
+                        + INJECT LIVE EVENT / PHISHING URL INTO CORRELATION STREAM
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <input type="text" id="kgNewUrl" class="url-input" placeholder="Optional URL (e.g., http://185.220.101.45/payload/drop.php)" value="http://185.220.101.45/payload/drop.php">
+                        <input type="text" id="kgNewEntity" class="url-input" style="flex: 0 0 170px;" placeholder="Entity (IP/Host)" value="db-srv-02">
+                        <select id="kgNewStage" class="url-input" style="flex: 0 0 215px;">
+                            <option value="Stage 1: Reconnaissance">Stage 1: Reconnaissance</option>
+                            <option value="Stage 2: Initial Intrusion" selected>Stage 2: Initial Intrusion</option>
+                            <option value="Stage 3: Privilege Escalation">Stage 3: Privilege Escalation</option>
+                            <option value="Stage 4: Lateral Movement">Stage 4: Lateral Movement</option>
+                            <option value="Stage 5: Data Exfiltration">Stage 5: Data Exfiltration</option>
+                        </select>
+                        <button type="button" onclick="injectCorrelationEvent()" class="btn-primary btn-violet">Inject &amp; Correlate</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-4">
+                <div class="stat-box">
+                    <div class="stat-label">Ingested Events</div>
+                    <div id="kgTotalEvents" class="stat-val">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Correlated Graph Edges</div>
+                    <div id="kgTotalEdges" class="stat-val" style="color: var(--emerald);">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Detected Attack Chains</div>
+                    <div id="kgActiveChains" class="stat-val" style="color: var(--amber);">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Correlation Latency</div>
+                    <div id="kgLatency" class="stat-val" style="color: var(--violet);">0 ms</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header" style="margin-bottom: 10px;">
+                    <div>
+                        <div class="card-title">Interactive Attack Knowledge Graph</div>
+                        <div id="kgScenarioMeta" class="card-sub">Click any graph node to inspect its event telemetry, URL score, and entity connections.</div>
+                    </div>
+                </div>
+                <div id="kgChainsBar"></div>
+                <div class="kg-canvas-wrap">
+                    <svg id="kgSvg" viewBox="0 0 940 325" style="width: 100%; min-width: 740px; height: auto;"></svg>
+                </div>
+                <div id="kgNodeInspector" class="kg-inspector">
+                    <span style="color: var(--text-muted); font-family: var(--mono); font-size: 11.5px;">NODE INSPECTOR: Click any node in the Knowledge Graph above to inspect details.</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom: 12px;">Prioritized Attack Timeline &amp; Node Criticality (Eq. 9)</div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Time</th>
+                                <th>Event / URL</th>
+                                <th>MITRE Stage</th>
+                                <th>Entity</th>
+                                <th>P(Y=1|X)</th>
+                                <th>C_B(v)</th>
+                                <th>R_node(v)</th>
+                                <th>Priority</th>
+                            </tr>
+                        </thead>
+                        <tbody id="kgTimelineBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: TRAIN & UPLOAD CUSTOM DATASET -->
+        <div id="view-train" class="hidden">
+            <div class="grid-4">
+                <div class="stat-box">
+                    <div class="stat-label">Active Deployed Model</div>
+                    <div id="trainActiveModel" class="stat-val" style="font-size: 16px; color: var(--emerald);">Loading...</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Training Corpus Size</div>
+                    <div id="trainSampleCount" class="stat-val" style="color: var(--cyan);">10,080</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Best OOD (OpenPhish)</div>
+                    <div id="trainBestOod" class="stat-val" style="color: var(--amber);">90.00%</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Last Training Duration</div>
+                    <div id="trainElapsed" class="stat-val" style="color: var(--violet);">--</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title" style="color: var(--cyan);">📂 Upload Custom CSV Dataset</div>
+                            <div class="card-sub">Supports <code>URL,Label</code> columns (<code>phishing/legitimate</code>, <code>bad/good</code>, or <code>1/0</code>).</div>
+                        </div>
+                    </div>
+
+                    <div class="dropzone">
+                        <input type="file" id="csvFileInput" accept=".csv,.txt" style="color: #e2e8f0; font-family: var(--mono); font-size: 12.5px; width: 100%;">
+                    </div>
+
+                    <label style="display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: #cbd5e1; margin-bottom: 14px; cursor: pointer;">
+                        <input type="checkbox" id="mergeBuiltinUpload" checked>
+                        Merge uploaded rows with built-in 10,080 real-world corpus (Recommended)
+                    </label>
+
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <button type="button" onclick="uploadAndTrain()" id="uploadTrainBtn" class="btn-primary">Upload CSV &amp; Train</button>
+                        <a href="/api/dataset/sample-csv" download class="sample-btn">⬇ Download Sample CSV (80 URLs)</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title" style="color: var(--emerald);">⚡ Quick-Add New Phishing / Legitimate URLs</div>
+                            <div class="card-sub">Paste <code>url,label</code> lines directly to teach the detector new threat patterns without creating a file.</div>
+                        </div>
+                    </div>
+
+                    <textarea id="quickTrainText" rows="5" class="cyber-area" style="width: 100%; margin-bottom: 12px;" placeholder="https://new-phish-portal.vercel.app/login,phishing&#10;https://my-company-portal.com/home,legitimate"></textarea>
+
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <button type="button" onclick="quickTrainFromText(true)" class="btn-primary btn-emerald">Train with Pasted URLs</button>
+                        <button type="button" onclick="quickTrainFromText(false)" class="sample-btn">↻ Retrain on Built-in 10,080 URLs</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="trainStatusBanner" class="card hidden" style="padding: 14px 20px;"></div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom: 12px;">Trained Classifier Benchmark Results (Live Run)</div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Accuracy</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                                <th style="color: var(--cyan);">OOD Acc (OpenPhish)</th>
+                                <th>Latency</th>
+                                <th>Size</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trainResultsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: ATTACK SIMULATOR -->
+        <div id="view-robustness" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title" style="color: var(--amber);">🛡 Adversarial Evasion &amp; Perturbation Simulator</div>
+                        <div class="card-sub">Stress-test the classifier against 5 automated URL obfuscation tactics in real time.</div>
+                    </div>
+                    <span class="tag-chip" style="background: var(--amber-soft); color: var(--amber); border-color: rgba(255,184,0,0.4);">ROBUSTNESS LAB</span>
+                </div>
+
+                <div class="input-group" style="margin-bottom: 0;">
+                    <input type="text" id="simUrl" class="url-input" value="http://paypal.com/signin">
+                    <select id="simAttack" class="url-input" style="flex: 0 0 240px;">
+                        <option value="Typosquatting">Typosquatting Substitution</option>
+                        <option value="Subdomain Inflation">Subdomain Inflation</option>
+                        <option value="Character Noise">Character Noise Injection</option>
+                        <option value="Shortener Wrapping">Shortener Wrapping</option>
+                        <option value="Parameter Obfuscation">Parameter Obfuscation</option>
+                    </select>
+                    <button type="button" onclick="runAttackSimulation()" class="btn-primary btn-amber">Execute Attack</button>
+                </div>
+            </div>
+
+            <div id="simResultContainer" class="card">
+                <div class="card-header">
+                    <div class="card-title">Simulation Comparison</div>
+                    <span id="resistedBadge" class="badge badge-legit">🛡 Attack Resisted</span>
+                </div>
+
+                <div class="grid-2">
+                    <div class="stat-box">
+                        <div class="stat-label">Original Input URL</div>
+                        <div id="origUrlText" style="font-family: var(--mono); font-size: 12.5px; color: var(--cyan); margin: 4px 0 12px 0; word-break: break-all;">http://paypal.com/signin</div>
+                        <div style="display: flex; justify-content: space-between; font-size: 12.5px; border-top: 1px solid rgba(148,163,184,0.16); padding-top: 10px;">
+                            <span>Verdict: <strong id="origPredText" style="color: #ff6aa8;">Phishing</strong></span>
+                            <span>Risk: <strong id="origScoreText" style="color: var(--cyan);">100.0%</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="stat-box" style="border-color: rgba(255, 184, 0, 0.4);">
+                        <div class="stat-label" style="color: var(--amber);">Perturbed Evasion URL</div>
+                        <div id="pertUrlText" style="font-family: var(--mono); font-size: 12.5px; color: #fde68a; margin: 4px 0 12px 0; word-break: break-all;">http://paypa1.com/signin</div>
+                        <div style="display: flex; justify-content: space-between; font-size: 12.5px; border-top: 1px solid rgba(148,163,184,0.16); padding-top: 10px;">
+                            <span>Verdict: <strong id="pertPredText" style="color: #ff6aa8;">Phishing</strong></span>
+                            <span>Risk: <strong id="pertScoreText" style="color: var(--amber);">100.0%</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: MODEL BENCHMARKS -->
+        <div id="view-benchmark" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title" style="color: var(--violet);">📊 6-Classifier Comparative Matrix</div>
+                        <div class="card-sub">In-distribution accuracy vs. zero-day OOD generalization, per-URL inference latency, and memory footprint.</div>
+                    </div>
+                    <span class="tag-chip" style="background: var(--violet-soft); color: #d8b4fe; border-color: rgba(168,85,247,0.4);">LIVE BENCHMARK</span>
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>In-Dist Acc</th>
+                                <th>F1-Score</th>
+                                <th style="color: var(--cyan);">OOD Accuracy</th>
+                                <th style="color: var(--cyan);">OOD F1-Score</th>
+                                <th style="color: var(--violet);">Latency (ms)</th>
+                                <th>Model Size</th>
+                            </tr>
+                        </thead>
+                        <tbody id="benchmarkTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: BATCH SCANNER -->
+        <div id="view-batch" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title" style="color: var(--emerald);">⚡ High-Throughput Batch Threat Scanner</div>
+                        <div class="card-sub">Paste up to 50 URLs (one per line) for parallelized batch classification and latency profiling.</div>
+                    </div>
+                </div>
+
+                <textarea id="batchTextarea" rows="5" class="cyber-area" style="width: 100%; margin-bottom: 12px;" placeholder="http://paypal.com/signin&#10;https://google.com&#10;https://icici-kyc-update-alert.vercel.app/login"></textarea>
+
+                <div class="input-group" style="margin-bottom: 0;">
+                    <button type="button" onclick="runBatchScan()" class="btn-primary btn-emerald">Run Batch Scan</button>
+                    <button type="button" onclick="loadDemoBatch()" class="sample-btn">Load Sample URLs</button>
+                </div>
+            </div>
+
+            <div id="batchResultsContainer" class="card">
+                <div class="card-title" style="margin-bottom: 12px;">Batch Telemetry Output</div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>URL</th>
+                                <th>Verdict</th>
+                                <th>Risk Score</th>
+                                <th>Latency</th>
+                            </tr>
+                        </thead>
+                        <tbody id="batchTableBody">
+                            <tr><td>http://paypal.com/signin</td><td style="color:#ff6aa8; font-weight:bold;">Phishing</td><td>99.0%</td><td style="color:#94a3b8;">0.45 ms</td></tr>
+                            <tr><td>https://google.com</td><td style="color:#00ffa3; font-weight:bold;">Legitimate</td><td>0.3%</td><td style="color:#94a3b8;">0.38 ms</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var debounceTimer;
+        var currentKgEvents = null;
+        var lastKgNodes = {};
+        var lastPredictionData = null;
+        var lastCorrelationData = null;
+
+        function switchTab(tab) {
+            var tabs = ['single', 'kg', 'train', 'robustness', 'benchmark', 'batch'];
+            for (var i = 0; i < tabs.length; i++) {
+                var t = tabs[i];
+                var el = document.getElementById('view-' + t);
+                if (el) el.className = 'hidden';
+                var btn = document.getElementById('tab-' + t);
+                if (btn) btn.className = 'tab-btn';
+            }
+            var activeEl = document.getElementById('view-' + tab);
+            if (activeEl) activeEl.className = '';
+            var activeBtn = document.getElementById('tab-' + tab);
+            if (activeBtn) activeBtn.className = 'tab-btn active';
+
+            if (tab === 'benchmark') loadBenchmarkMatrix();
+            if (tab === 'kg' && currentKgEvents === null) loadSampleCorrelation();
+            if (tab === 'train') loadDatasetInfo();
+        }
+
+        function setSample(url) {
+            document.getElementById('urlInput').value = url;
+            analyzeSingleURL();
+        }
+
+        function onUrlInputChange() {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(analyzeSingleURL, 260);
+        }
+
+        function onUrlPaste() {
+            setTimeout(analyzeSingleURL, 50);
+        }
+
+        function renderPredictionResult(data) {
+            lastPredictionData = data;
+            document.getElementById('singleResults').className = 'card';
+            var isPhish = data.prediction === 'Phishing';
+            var verdictBadge = document.getElementById('verdictBadge');
+            if (isPhish) {
+                verdictBadge.className = 'badge badge-phishing';
+                verdictBadge.innerHTML = '⚠ PHISHING THREAT';
+            } else {
+                verdictBadge.className = 'badge badge-legit';
+                verdictBadge.innerHTML = '✓ LEGITIMATE URL';
+            }
+
+            var prob = Number(data.phishing_probability || 0);
+            document.getElementById('riskLevelSub').innerText = 'SEVERITY: ' + (data.risk_level || 'LOW RISK').toUpperCase();
+            document.getElementById('riskPercent').innerText = prob.toFixed(1) + '%';
+            document.getElementById('riskPercent').style.color = prob >= 70 ? '#ff2a85' : (prob >= 40 ? '#ffb800' : '#00ffa3');
+            document.getElementById('riskBar').style.width = prob + '%';
+
+            // Update circular gauge
+            var circ = 150.8;
+            var offset = circ - (circ * Math.min(100, Math.max(0, prob)) / 100);
+            var gauge = document.getElementById('riskGaugeCircle');
+            if (gauge) {
+                gauge.setAttribute('stroke-dashoffset', offset.toFixed(1));
+                gauge.setAttribute('stroke', prob >= 70 ? '#ff2a85' : (prob >= 40 ? '#ffb800' : '#00ffa3'));
+            }
+
+            document.getElementById('latencyValue').innerText = (data.inference_latency_ms || 0.08) + ' ms';
+            document.getElementById('modelInfo').innerText = data.model_used || 'CyberGuard AI Engine';
+            document.getElementById('sanitizedPreview').innerText = data.sanitized_url || data.url || '';
+
+            var rfContainer = document.getElementById('riskFactorsContainer');
+            rfContainer.innerHTML = '';
+            var riskFactors = data.top_risk_factors || [];
+            var safeFactors = data.top_safety_factors || [];
+            if (riskFactors.length === 0 && safeFactors.length === 0) {
+                rfContainer.innerHTML = '<div style="background: var(--emerald-soft); border: 1px solid rgba(0,255,163,0.3); color: var(--emerald); padding: 12px; border-radius: 10px; font-size: 12.5px;">No critical phishing risk indicators detected.</div>';
+            } else {
+                var maxAbs = 0.001;
+                for (var m = 0; m < riskFactors.length; m++) maxAbs = Math.max(maxAbs, Math.abs(riskFactors[m].impact_score || 0));
+                for (var n = 0; n < safeFactors.length; n++) maxAbs = Math.max(maxAbs, Math.abs(safeFactors[n].impact_score || 0));
+
+                for (var i = 0; i < riskFactors.length; i++) {
+                    var item = riskFactors[i];
+                    var score = item.impact_score !== undefined ? item.impact_score : 1.0;
+                    var pct = Math.min(100, Math.max(8, (Math.abs(score) / maxAbs) * 100));
+                    rfContainer.innerHTML += '<div class="factor-item"><div class="factor-top"><div><strong>' + item.feature + '</strong> <span style="color:var(--text-dim); font-family:var(--mono); font-size:11px;">(' + item.raw_value + ')</span></div><div class="factor-score">+' + score.toFixed(3) + '</div></div><div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + pct.toFixed(1) + '%; background: linear-gradient(90deg, #ff2a85, #f97316);"></div></div></div>';
+                }
+                for (var s = 0; s < Math.min(2, safeFactors.length); s++) {
+                    var sf = safeFactors[s];
+                    var sScore = sf.impact_score !== undefined ? sf.impact_score : -0.1;
+                    var sPct = Math.min(100, Math.max(8, (Math.abs(sScore) / maxAbs) * 100));
+                    rfContainer.innerHTML += '<div class="factor-item"><div class="factor-top"><div><strong>' + sf.feature + '</strong> <span style="color:var(--text-dim); font-family:var(--mono); font-size:11px;">(' + sf.raw_value + ')</span></div><div class="factor-safe">' + sScore.toFixed(3) + '</div></div><div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + sPct.toFixed(1) + '%; background: linear-gradient(90deg, #00ffa3, #00f0ff);"></div></div></div>';
+                }
+            }
+
+            var fGrid = document.getElementById('featureMetricsGrid');
+            fGrid.innerHTML = '';
+            var raw = data.raw_features || {};
+            var keys = Object.keys(raw);
+            for (var j = 0; j < keys.length; j++) {
+                var k = keys[j];
+                var val = typeof raw[k] === 'number' && !Number.isInteger(raw[k]) ? raw[k].toFixed(3) : raw[k];
+                var activeCls = (Number(raw[k]) > 0 && k !== 'has_https') ? 'feature-cell active-flag' : 'feature-cell';
+                fGrid.innerHTML += '<div class="' + activeCls + '"><span style="color:var(--text-muted);">' + k + '</span><span style="color:var(--cyan); font-weight:700;">' + val + '</span></div>';
+            }
+        }
+
+        function analyzeSingleURL() {
+            var url = document.getElementById('urlInput').value.trim();
+            if (!url) return;
+            fetch('/api/predict?url=' + encodeURIComponent(url))
+                .then(function(res) { return res.json(); })
+                .then(function(data) { renderPredictionResult(data); })
+                .catch(function(err) { console.error(err); });
+        }
+
+        function loadSampleCorrelation() {
+            var dt = parseFloat(document.getElementById('kgDeltaT').value) || 1800;
+            var tau = parseFloat(document.getElementById('kgTau').value) || 0.35;
+            if (currentKgEvents !== null) {
+                postCorrelation(currentKgEvents, dt, tau);
+                return;
+            }
+            fetch('/api/correlate/sample?delta_t_sec=' + encodeURIComponent(dt) + '&tau_corr=' + encodeURIComponent(tau))
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    currentKgEvents = data.raw_events || [];
+                    renderKnowledgeGraph(data);
+                })
+                .catch(function(err) { console.error(err); });
+        }
+
+        function resetSampleScenario() {
+            currentKgEvents = null;
+            loadSampleCorrelation();
+        }
+
+        function injectCorrelationEvent() {
+            var urlVal = document.getElementById('kgNewUrl').value.trim();
+            var entVal = document.getElementById('kgNewEntity').value.trim() || 'ws-fin-14';
+            var stageVal = document.getElementById('kgNewStage').value;
+            var dt = parseFloat(document.getElementById('kgDeltaT').value) || 1800;
+            var tau = parseFloat(document.getElementById('kgTau').value) || 0.35;
+
+            if (!currentKgEvents) currentKgEvents = [];
+            var maxTs = 0;
+            for (var i = 0; i < currentKgEvents.length; i++) {
+                if (currentKgEvents[i].timestamp > maxTs) maxTs = currentKgEvents[i].timestamp;
+            }
+            var newTs = maxTs + 150;
+            var newId = 'E' + (currentKgEvents.length + 1);
+            var ev = {
+                id: newId,
+                timestamp: newTs,
+                time_label: 'T+' + newTs + 's',
+                event_type: urlVal ? 'Live URL Inspection Event' : 'Manual Telemetry Alert',
+                stage: stageVal,
+                entity: entVal,
+                entities: [entVal, 'ws-fin-14'],
+                url: urlVal || null,
+                threat_prob: urlVal ? 0.5 : 0.78,
+                details: urlVal ? ('Ingested URL: ' + urlVal) : ('Manual alert on ' + entVal)
+            };
+            currentKgEvents.push(ev);
+            postCorrelation(currentKgEvents, dt, tau);
+        }
+
+        function postCorrelation(events, dt, tau) {
+            fetch('/api/correlate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ events: events, delta_t_sec: dt, tau_corr: tau })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) { renderKnowledgeGraph(data); })
+            .catch(function(err) { console.error(err); });
+        }
+
+        function inspectKgNode(nodeId) {
+            var nd = lastKgNodes[nodeId];
+            if (!nd) return;
+            var box = document.getElementById('kgNodeInspector');
+            var urlTxt = nd.url ? ('<span style="color:var(--cyan);">URL: ' + nd.url + '</span>') : ('<span style="color:var(--text-muted);">' + (nd.details || nd.event_type) + '</span>');
+            box.innerHTML = '<div><strong style="color:#fff; font-family:var(--mono);">' + nd.id + ' · ' + nd.event_type + '</strong> <span style="color:' + nd.stage_color + '; font-family:var(--mono); font-size:11px;">[' + nd.stage + ']</span><div style="margin-top:4px; font-size:12px;">' + urlTxt + '</div></div><div style="font-family:var(--mono); font-size:11.5px; color:#cbd5e1;">Entity: <strong>' + nd.entity + '</strong> · Risk R_node: <strong style="color:var(--cyan);">' + nd.risk_score.toFixed(3) + '</strong></div>';
+        }
+
+        function renderKnowledgeGraph(data) {
+            lastCorrelationData = data;
+            var sum = data.summary || {};
+            document.getElementById('kgTotalEvents').innerText = sum.total_events || 0;
+            document.getElementById('kgTotalEdges').innerText = sum.correlated_edges || 0;
+            document.getElementById('kgActiveChains').innerText = sum.active_chains || 0;
+            document.getElementById('kgLatency').innerText = (sum.correlation_time_ms || 0) + ' ms';
+
+            var chainsBar = document.getElementById('kgChainsBar');
+            chainsBar.innerHTML = '';
+            var chains = data.attack_chains || [];
+            if (chains.length === 0) {
+                chainsBar.innerHTML = '<span class="chain-pill">No correlated multi-stage attack chains above τ_corr threshold.</span>';
+            } else {
+                for (var c = 0; c < chains.length; c++) {
+                    var ch = chains[c];
+                    chainsBar.innerHTML += '<span class="chain-pill"><strong>' + ch.chain_id + '</strong> ' + ch.node_ids.join(' → ') + ' · ' + ch.stage_count + ' Stages · Peak ' + ch.max_risk_percent + '%</span>';
+                }
+            }
+
+            var svg = document.getElementById('kgSvg');
+            var nodes = data.nodes || [];
+            var edges = data.edges || [];
+            lastKgNodes = {};
+            var stageBuckets = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+            for (var i = 0; i < nodes.length; i++) {
+                lastKgNodes[nodes[i].id] = nodes[i];
+                var ord = nodes[i].stage_order || 1;
+                if (!stageBuckets[ord]) stageBuckets[ord] = [];
+                stageBuckets[ord].push(nodes[i]);
+            }
+
+            var pos = {};
+            var colX = { 1: 95, 2: 285, 3: 475, 4: 665, 5: 845 };
+            for (var s = 1; s <= 5; s++) {
+                var list = stageBuckets[s];
+                var spacing = 245 / (list.length + 1);
+                for (var k = 0; k < list.length; k++) {
+                    pos[list[k].id] = { x: colX[s], y: 55 + spacing * (k + 1) };
+                }
+            }
+
+            var svgHtml = '<defs>' +
+                '<marker id="kgArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#00f0ff"/></marker>' +
+                '<filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+                '</defs>';
+
+            var stageTitles = ['01 // RECON', '02 // INTRUSION', '03 // ESCALATION', '04 // LATERAL', '05 // EXFILTRATE'];
+            for (var st = 1; st <= 5; st++) {
+                svgHtml += '<rect x="' + (colX[st] - 62) + '" y="10" width="124" height="22" rx="6" fill="rgba(15,23,42,0.9)" stroke="rgba(0,240,255,0.22)"/>';
+                svgHtml += '<text x="' + colX[st] + '" y="24.5" fill="#94a3b8" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">' + stageTitles[st - 1] + '</text>';
+                svgHtml += '<line x1="' + colX[st] + '" y1="36" x2="' + colX[st] + '" y2="308" stroke="rgba(56,189,248,0.12)" stroke-dasharray="4 4"/>';
+            }
+
+            for (var e = 0; e < edges.length; e++) {
+                var ed = edges[e];
+                var p1 = pos[ed.source];
+                var p2 = pos[ed.target];
+                if (!p1 || !p2) continue;
+                var dx = p2.x - p1.x;
+                var dy = p2.y - p1.y;
+                var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+                var sx = p1.x + (dx / dist) * 28;
+                var sy = p1.y + (dy / dist) * 28;
+                var tx = p2.x - (dx / dist) * 33;
+                var ty = p2.y - (dy / dist) * 33;
+                // Gentle arc for long multi-stage hops so labels never stack
+                var hopSpan = Math.abs(p2.x - p1.x);
+                var curveOffset = hopSpan > 220 ? -36 : 0;
+                var cx = (sx + tx) / 2;
+                var cy = (sy + ty) / 2 + curveOffset;
+                var lx = 0.25 * sx + 0.5 * cx + 0.25 * tx;
+                var ly = 0.25 * sy + 0.5 * cy + 0.25 * ty;
+
+                svgHtml += '<path d="M ' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + '" fill="none" stroke="#00f0ff" stroke-width="1.8" marker-end="url(#kgArrow)" opacity="0.82"/>';
+                svgHtml += '<rect x="' + (lx - 18).toFixed(1) + '" y="' + (ly - 9).toFixed(1) + '" width="36" height="15" rx="5" fill="#050711" stroke="rgba(0,240,255,0.4)"/>';
+                svgHtml += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 2).toFixed(1) + '" fill="#00f0ff" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + ed.weight.toFixed(2) + '</text>';
+            }
+
+            for (var n = 0; n < nodes.length; n++) {
+                var nd = nodes[n];
+                var p = pos[nd.id];
+                var strokeCol = nd.priority === 'CRITICAL' ? '#ff2a85' : (nd.priority === 'HIGH' ? '#ffb800' : (nd.priority === 'MEDIUM' ? '#00f0ff' : '#00ffa3'));
+                var fillCol = nd.priority === 'CRITICAL' ? '#2e071b' : (nd.priority === 'HIGH' ? '#2b1b04' : '#091124');
+                svgHtml += '<g style="cursor:pointer;" onclick="inspectKgNode(\'' + nd.id + '\')">';
+                svgHtml += '<circle cx="' + p.x + '" cy="' + p.y + '" r="26" fill="' + fillCol + '" stroke="' + strokeCol + '" stroke-width="2.4" filter="url(#neonGlow)"/>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y - 2) + '" fill="#ffffff" font-family="monospace" font-size="11.5" font-weight="bold" text-anchor="middle">' + nd.id + '</text>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 12) + '" fill="' + strokeCol + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + nd.risk_percent + '%</text>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 41) + '" fill="#e2e8f0" font-size="10" font-weight="600" text-anchor="middle">' + nd.event_type.slice(0, 22) + '</text>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 54) + '" fill="#64748b" font-family="monospace" font-size="9" text-anchor="middle">' + nd.entity + '</text>';
+                svgHtml += '</g>';
+            }
+            svg.innerHTML = svgHtml;
+
+            if (data.ranked_nodes && data.ranked_nodes.length > 0) {
+                inspectKgNode(data.ranked_nodes[0].id);
+            }
+
+            var tbody = document.getElementById('kgTimelineBody');
+            tbody.innerHTML = '';
+            var ranked = data.ranked_nodes || nodes;
+            for (var r = 0; r < ranked.length; r++) {
+                var rn = ranked[r];
+                var pClass = rn.priority === 'CRITICAL' ? 'badge-crit' : (rn.priority === 'HIGH' ? 'badge-high' : 'badge-low');
+                var desc = rn.url ? (rn.event_type + '<br><span style="color:#64748b;font-size:10px;">' + rn.url.slice(0, 52) + '</span>') : rn.event_type;
+                tbody.innerHTML += '<tr><td><strong style="color:var(--cyan);">' + rn.id + '</strong></td><td>' + rn.time_label + '</td><td>' + desc + '</td><td style="color:' + rn.stage_color + ';">' + rn.stage + '</td><td>' + rn.entity + '</td><td>' + (rn.threat_prob * 100).toFixed(1) + '%</td><td>' + rn.betweenness_centrality.toFixed(3) + '</td><td><strong>' + rn.risk_score.toFixed(3) + '</strong></td><td><span class="' + pClass + '">' + rn.priority + '</span></td></tr>';
+            }
+        }
+
+        function runAttackSimulation() {
+            var url = document.getElementById('simUrl').value.trim();
+            var attack = document.getElementById('simAttack').value;
+            if (!url) return alert('Enter a valid URL');
+
+            fetch('/api/robustness-simulate?url=' + encodeURIComponent(url) + '&attack_type=' + encodeURIComponent(attack))
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    document.getElementById('simResultContainer').className = 'card';
+                    document.getElementById('origUrlText').innerText = data.original_url;
+                    document.getElementById('origPredText').innerText = data.original_prediction;
+                    document.getElementById('origScoreText').innerText = data.original_score + '%';
+
+                    document.getElementById('pertUrlText').innerText = data.perturbed_url;
+                    document.getElementById('pertPredText').innerText = data.perturbed_prediction;
+                    document.getElementById('pertScoreText').innerText = data.perturbed_score + '%';
+
+                    var badge = document.getElementById('resistedBadge');
+                    if (data.attack_resisted) {
+                        badge.className = 'badge badge-legit';
+                        badge.innerText = '🛡 Attack Resisted';
+                    } else {
+                        badge.className = 'badge badge-phishing';
+                        badge.innerText = '⚠ Prediction Bypassed';
+                    }
+                })
+                .catch(function(err) { console.error(err); });
+        }
+
+        function loadBenchmarkMatrix() {
+            fetch('/api/benchmark-matrix')
+                .then(function(res) { return res.json(); })
+                .then(function(data) {
+                    var tbody = document.getElementById('benchmarkTableBody');
+                    tbody.innerHTML = '';
+                    var models = data.models || [];
+                    var best = data.best_model || 'Random Forest';
+
+                    for (var i = 0; i < models.length; i++) {
+                        var m = models[i];
+                        var isBest = m.Model === best;
+                        tbody.innerHTML += '<tr class="' + (isBest ? 'best-row' : '') + '"><td>' + m.Model + (isBest ? ' ★ (Active)' : '') + '</td><td>' + (m.Accuracy * 100).toFixed(2) + '%</td><td>' + (m['F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD Accuracy'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--violet);">' + m['Latency (ms)'].toFixed(4) + ' ms</td><td>' + m['Model Size (KB)'] + ' KB</td></tr>';
+                    }
+                })
+                .catch(function(err) { console.error(err); });
+        }
+
+        function loadDemoBatch() {
+            document.getElementById('batchTextarea').value = [
+                'http://paypal.com.verify-account.suspicious-domain.xyz/login',
+                'https://icici-kyc-update-alert.vercel.app/login',
+                'https://google.com/search?q=cybersecurity',
+                'https://docs.python.org/3/library/urllib.parse.html',
+                'http://185.220.101.45/secure/update/login.php'
+            ].join('\n');
+            runBatchScan();
+        }
+
+        function runBatchScan() {
+            var text = document.getElementById('batchTextarea').value;
+            var lines = text.split(String.fromCharCode(10));
+            var urls = [];
+            for (var i = 0; i < lines.length; i++) {
+                if (lines[i].trim()) urls.push(lines[i].trim());
+            }
+            if (urls.length === 0) return alert('Enter at least one URL');
+
+            document.getElementById('batchResultsContainer').className = 'card';
+            var tbody = document.getElementById('batchTableBody');
+            tbody.innerHTML = '';
+
+            fetch('/api/batch-predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ urls: urls })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                var list = data.results || [];
+                for (var k = 0; k < list.length; k++) {
+                    var item = list[k];
+                    var isPhish = item.prediction === 'Phishing';
+                    tbody.innerHTML += '<tr><td>' + item.url + '</td><td style="color:' + (isPhish ? '#ff6aa8' : '#00ffa3') + '; font-weight:bold;">' + item.prediction + '</td><td>' + item.phishing_probability + '%</td><td style="color:var(--text-muted);">' + item.latency_ms + ' ms</td></tr>';
+                }
+            })
+            .catch(function(err) { console.error(err); });
+        }
+
+        function loadDatasetInfo() {
+            fetch('/api/dataset/info')
+                .then(function(res) { return res.json(); })
+                .then(function(info) {
+                    document.getElementById('trainActiveModel').innerText = info.active_model + ' (' + info.model_size_kb + ' KB)';
+                    document.getElementById('navModelStatus').innerText = 'SOC ONLINE · ' + info.active_model.toUpperCase() + ' · 26-D VECTOR';
+                })
+                .catch(function(err) { console.error(err); });
+        }
+
+        function showTrainBanner(msg, isError) {
+            var el = document.getElementById('trainStatusBanner');
+            el.className = 'card';
+            el.style.borderColor = isError ? 'var(--magenta)' : 'var(--emerald)';
+            el.style.color = isError ? '#ff94c2' : 'var(--emerald)';
+            el.innerText = msg;
+        }
+
+        function renderTrainReport(report) {
+            if (report.error) {
+                showTrainBanner('Error: ' + report.error, true);
+                return;
+            }
+            var ds = report.dataset_summary || {};
+            document.getElementById('trainActiveModel').innerText = report.best_model;
+            document.getElementById('trainSampleCount').innerText = (ds.total_samples || 0).toLocaleString();
+            document.getElementById('trainElapsed').innerText = (report.training_time_sec || 0) + ' s';
+            document.getElementById('navModelStatus').innerText = 'SOC ONLINE · ' + report.best_model.toUpperCase() + ' · 26-D VECTOR';
+
+            var models = report.models || [];
+            var bestOod = 0;
+            var tbody = document.getElementById('trainResultsBody');
+            tbody.innerHTML = '';
+            for (var i = 0; i < models.length; i++) {
+                var m = models[i];
+                if (m['OOD Accuracy'] > bestOod) bestOod = m['OOD Accuracy'];
+                var isBest = m.Model === report.best_model;
+                tbody.innerHTML += '<tr class="' + (isBest ? 'best-row' : '') + '"><td>' + m.Model + (isBest ? ' ★ (Active)' : '') + '</td><td>' + (m.Accuracy * 100).toFixed(2) + '%</td><td>' + (m.Precision * 100).toFixed(2) + '%</td><td>' + (m.Recall * 100).toFixed(2) + '%</td><td>' + (m['F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD Accuracy'] * 100).toFixed(2) + '%</td><td>' + m['Latency (ms)'].toFixed(4) + ' ms</td><td>' + m['Model Size (KB)'] + ' KB</td></tr>';
+            }
+            document.getElementById('trainBestOod').innerText = (bestOod * 100).toFixed(2) + '%';
+            showTrainBanner('Training complete in ' + report.training_time_sec + 's. Active model updated to: ' + report.best_model + ' (' + ds.phishing_samples + ' phishing / ' + ds.legitimate_samples + ' legitimate).', false);
+            loadBenchmarkMatrix();
+        }
+
+        function uploadAndTrain() {
+            var fileInput = document.getElementById('csvFileInput');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                return showTrainBanner('Please choose a CSV file first (or download the Sample CSV).', true);
+            }
+            var f = fileInput.files[0];
+            var mergeBuiltin = document.getElementById('mergeBuiltinUpload').checked;
+            showTrainBanner('Reading "' + f.name + '", extracting 26 features, and training 6 classifiers...', false);
+
+            var reader = new FileReader();
+            reader.onload = function(evt) {
+                fetch('/api/train/upload', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        csv_text: evt.target.result || '',
+                        filename: f.name,
+                        merge_builtin: mergeBuiltin
+                    })
+                })
+                .then(function(res) { return res.json(); })
+                .then(function(data) { renderTrainReport(data); })
+                .catch(function(err) { showTrainBanner('Upload failed: ' + err, true); });
+            };
+            reader.readAsText(f);
+        }
+
+        function quickTrainFromText(useText) {
+            var txt = useText ? document.getElementById('quickTrainText').value.trim() : '';
+            if (useText && !txt) {
+                return showTrainBanner('Paste at least 2 URL,Label lines or click "Retrain on Built-in 10,080 URLs".', true);
+            }
+            showTrainBanner('Training 6 classifiers on dataset...', false);
+            fetch('/api/train/builtin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ urls_text: txt, merge_builtin: true })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) { renderTrainReport(data); })
+            .catch(function(err) { showTrainBanner('Training failed: ' + err, true); });
+        }
+
+        function exportThreatReport(kind) {
+            var payload = kind === 'kg' ? lastCorrelationData : lastPredictionData;
+            if (!payload) return alert('Run an analysis first to export its report.');
+            var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = kind === 'kg' ? 'cyberguard_knowledge_graph_report.json' : 'cyberguard_url_threat_report.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        window.onload = function() {
+            analyzeSingleURL();
+            loadBenchmarkMatrix();
+            loadDatasetInfo();
+        };
+    </script>
+</body>
+</html>
