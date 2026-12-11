@@ -1,5 +1,9 @@
 # CyberGuard AI — Phishing URL Detection & Multi-Stage Cyber Threat Correlation
 
+[![Live SOC Demo](https://img.shields.io/badge/GitHub_Pages-Live_Interactive_SOC_Demo-00f0ff?style=for-the-badge&logo=githubpages&logoColor=black)](https://shaikibbu07.github.io/phishing-url-detection/)
+
+> **Live Interactive Demo:** 👉 https://shaikibbu07.github.io/phishing-url-detection/ (runs the 100-tree Random Forest + 26-vector extractor + Temporal Knowledge Graph engine directly in the browser)
+
 Real-time **26-vector phishing URL detection**, **XAI feature attribution**, **adversarial evasion testing**, and **Temporal Knowledge Graph multi-stage attack correlation** backed by FastAPI and `scikit-learn`.
 
 ---
