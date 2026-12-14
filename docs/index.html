@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CyberGuard SOC — URL Threat Intelligence &amp; Attack Correlation</title>
+    <title>Phishing URL Detection &amp; Multi-Stage Cyber Threat Correlation</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -659,13 +659,8 @@
                     </svg>
                 </div>
                 <div>
-                    <div class="brand-title-row">
-                        <span class="brand-title">CyberGuard SOC</span>
-                        <span class="env-pill">v3.1</span>
-                    </div>
-                    <div class="brand-meta">
-                        <span class="pulse-dot"></span>
-                        <span id="navModelStatus">ENGINE ONLINE · 26-D VECTOR + KG</span>
+                    <div class="brand-title" style="max-width: 330px; font-size: 13.5px; line-height: 1.28;">
+                        Phishing URL Detection &amp; Multi-Stage Cyber Threat Correlation
                     </div>
                 </div>
             </div>
@@ -1574,7 +1569,8 @@
                 .then(function(res) { return res.json(); })
                 .then(function(info) {
                     document.getElementById('trainActiveModel').innerText = info.active_model + ' (' + info.model_size_kb + ' KB)';
-                    document.getElementById('navModelStatus').innerText = 'ENGINE ONLINE · ' + info.active_model.toUpperCase() + ' · 26 FEATURES';
+                    var navEl = document.getElementById('navModelStatus');
+                    if (navEl) navEl.innerText = 'ENGINE ONLINE · ' + info.active_model.toUpperCase() + ' · 26 FEATURES';
                 })
                 .catch(function(err) { console.error(err); });
         }
@@ -1596,7 +1592,8 @@
             document.getElementById('trainActiveModel').innerText = report.best_model;
             document.getElementById('trainSampleCount').innerText = (ds.total_samples || 0).toLocaleString();
             document.getElementById('trainElapsed').innerText = (report.training_time_sec || 0) + ' s';
-            document.getElementById('navModelStatus').innerText = 'ENGINE ONLINE · ' + report.best_model.toUpperCase() + ' · 26 FEATURES';
+            var navEl = document.getElementById('navModelStatus');
+            if (navEl) navEl.innerText = 'ENGINE ONLINE · ' + report.best_model.toUpperCase() + ' · 26 FEATURES';
 
             var models = report.models || [];
             var bestOod = 0;
