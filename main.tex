@@ -236,33 +236,32 @@ R_{\mathrm{node}}(v) = w_1 \cdot P(Y=1 \mid \mathbf{X}) + w_2 \cdot C_B(v) + w_3
 where policy weights $w_1 + w_2 + w_3 = 1$ (default 0.45, 0.25, 0.30) prioritize nodes bridging Stage 1/2 phishing compromises to Stage 3/4 lateral movement and Stage 5 exfiltration (Fig.~\ref{fig:kg}). Algorithm~\ref{alg:pipeline} summarizes the unified pipeline.
 
 \begin{algorithm}[t]
-\caption{Real-Time URL Threat Scoring \& KG Correlation}
+\caption{Real-Time URL Scoring \& Kill-Chain Correlation}
 \label{alg:pipeline}
 \begin{algorithmic}[1]
-\REQUIRE Stream $E = \{e_1, \dots, e_m\}$, window $\Delta t$, threshold $\tau_{\mathrm{corr}}$
-\ENSURE XAI Threat Reports \& Ranked Attack Graph $G(V,E)$
-\FOR{each event $e_i \in E$}
-    \STATE $\mathbf{X}_i \leftarrow \mathrm{Extract26}(\mathrm{Sanitize}(e_i.\mathrm{url}))$ \hfill [Eq.~\eqref{eq:entropy}]
-    \STATE $P_i \leftarrow \mathrm{Classify}(\mathrm{StandardScale}(\mathbf{X}_i))$ \hfill [Eqs.~\eqref{eq:logreg}--\eqref{eq:gnb}]
-    \STATE $\Delta\boldsymbol{\ell}_i \leftarrow \mathrm{ComputeDirectionalXAI}(\mathbf{X}_i)$ \hfill [Eqs.~\eqref{eq:shap}--\eqref{eq:logodds}]
-    \STATE Insert node $v_i$ into $G$ with score $P_i$
-    \FOR{active $v_j$ in $[t_i - \Delta t, t_i]$}
-        \STATE $c_{ij} \leftarrow \exp(-|t_i - t_j|/\Delta t) \cdot \mathbb{I}(\mathrm{ent}_i = \mathrm{ent}_j)$ \hfill [Eq.~\eqref{eq:temporal}]
+\REQUIRE Security events $E = \{e_1, \dots, e_m\}$, window $\Delta t$, threshold $\tau_{\mathrm{corr}}$
+\ENSURE Ranked Attack Graph $G(V,E)$ \& signed per-URL explanations
+\FOR{each incoming event $e_i \in E$}
+    \STATE Clean URL string \& extract 26 features $\mathbf{X}_i$ \hfill [Eq.~\eqref{eq:entropy}]
+    \STATE Scale $\mathbf{X}_i$ \& predict phishing probability $P_i \in [0,1]$ \hfill [Eqs.~\eqref{eq:logreg}--\eqref{eq:gnb}]
+    \STATE Run log-odds ablation $\Delta\boldsymbol{\ell}_i$ to explain risk/safety \hfill [Eqs.~\eqref{eq:shap}--\eqref{eq:logodds}]
+    \STATE Add node $v_i$ to $G$ (timestamp $t_i$, entity ID, $P_i$)
+    \FOR{each active node $v_j$ in $[t_i - \Delta t, t_i]$}
+        \STATE Score time-entity link $c_{ij}$ via decay \& entity match \hfill [Eq.~\eqref{eq:temporal}]
         \IF{$c_{ij} \ge \tau_{\mathrm{corr}}$}
             \STATE Add directed edge $(v_j \rightarrow v_i, c_{ij})$
         \ENDIF
     \ENDFOR
-    \STATE Compute Brandes centrality $C_B(v_i)$ over $G$
-    \STATE $R_{\mathrm{node}}(v_i) \leftarrow w_1 P_i + w_2 C_B(v_i) + w_3 S_{\mathrm{mitre}}$ \hfill [Eq.~\eqref{eq:rnode}]
+    \STATE Compute centrality $C_B(v_i)$ \& total risk $R_{\mathrm{node}}(v_i)$ \hfill [Eq.~\eqref{eq:rnode}]
 \ENDFOR
-\RETURN Prioritized Attack Chains \& XAI Explanations
+\RETURN Prioritized attack chains ($R_{\mathrm{node}}$) \& XAI reports
 \end{algorithmic}
 \end{algorithm}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{plots_v2/fig4_kg_pipeline.png}
-\caption{Knowledge Graph multi-stage attack correlation across MITRE ATT\&CK phases.}
+\caption{Worked Knowledge Graph kill-chain correlation (CHAIN-1) linking Stages 1--5 while isolating benign noise (E6).}
 \label{fig:kg}
 \end{figure}
 

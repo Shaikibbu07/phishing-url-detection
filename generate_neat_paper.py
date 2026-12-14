@@ -247,24 +247,30 @@ def generate_clean_plots():
     plt.savefig(os.path.join(PLOTS_DIR, 'fig1_architecture.png'), dpi=300, facecolor='#f8fafc')
     plt.close()
 
-    # Fig. 4 PNG
-    fig, ax = plt.subplots(figsize=(7.6, 1.45), dpi=300)
+    # Fig. 4 PNG (Entity-Linked MITRE ATT&CK Kill-Chain Graph for Overleaf)
+    fig, ax = plt.subplots(figsize=(7.6, 1.85), dpi=300)
     ax.set_xlim(0, 10)
-    ax.set_ylim(0, 1.8)
+    ax.set_ylim(0, 2.35)
     ax.axis('off')
     fig.patch.set_facecolor('#f8fafc')
     kg_boxes = [
-        (0.15, 'Stage 1: Recon', 'Port Scans /\nPhishing URL', '#0f172a', '#0ea5e9', '#7dd3fc'),
-        (2.13, 'Stage 2: Intrusion', 'Credential Theft\n& Initial Access', '#0f172a', '#38bdf8', '#7dd3fc'),
-        (4.11, 'Stage 3: Escalation', 'Privilege\nExploitation', '#0f172a', '#f59e0b', '#fcd34d'),
-        (6.09, 'Stage 4: Lateral', 'Internal Host\nMovement', '#0f172a', '#ef4444', '#fca5a5'),
-        (8.07, 'Stage 5: Exfiltrate', 'Data Theft\nPrevented', '#14532d', '#22c55e', '#bbf7d0'),
+        (0.15, '1. Recon (E1)', 'Port Scan\nR = 0.366 (MED)', '#0f172a', '#0ea5e9', '#7dd3fc'),
+        (2.13, '2. Intrusion (E2)', 'Phishing URL\nR = 0.532 (HIGH)', '#0f172a', '#38bdf8', '#7dd3fc'),
+        (4.11, '3. Escalation (E3)', 'Token & Sudo\nR = 0.573 (HIGH)', '#0f172a', '#f59e0b', '#fcd34d'),
+        (6.09, '4. Lateral (E4)', 'SMB Pivot\nR = 0.668 (HIGH)', '#0f172a', '#ef4444', '#fca5a5'),
+        (8.07, '5. Exfiltrate (E5)', 'Archive Theft\nR = 0.732 (CRIT)', '#14532d', '#22c55e', '#bbf7d0'),
     ]
+    edge_labels = ['0.89', '0.86', '0.83', '0.84']
     for i_, (bx, bt, bs, fc, ec, tc) in enumerate(kg_boxes):
-        _draw_box(ax, bx, 0.28, 1.72, 1.24, bt, bs, fc, ec, tc, tfs_=7.5, sfs_=6.7)
+        _draw_box(ax, bx, 0.72, 1.72, 1.24, bt, bs, fc, ec, tc, tfs_=7.5, sfs_=6.6)
         if i_ < len(kg_boxes) - 1:
-            ax.annotate('', xy=(bx + 1.96, 0.90), xytext=(bx + 1.75, 0.90),
-                        arrowprops=dict(arrowstyle='-|>', color='#475569', lw=1.5, mutation_scale=11))
+            ax.annotate('', xy=(bx + 1.96, 1.34), xytext=(bx + 1.75, 1.34),
+                        arrowprops=dict(arrowstyle='-|>', color='#334155', lw=1.5, mutation_scale=11))
+            ax.text(bx + 1.855, 1.54, edge_labels[i_], ha='center', va='bottom', fontsize=6.4, fontweight='bold', color='#0369a1')
+    banner = FancyBboxPatch((0.15, 0.14), 9.64, 0.38, boxstyle='round,pad=0.02,rounding_size=0.04', facecolor='#e2e8f0', edgecolor='#94a3b8', linewidth=1.0)
+    ax.add_patch(banner)
+    ax.text(4.97, 0.33, 'Linked via Shared Entity + Time Decay (Eq. 9, c_ij >= 0.35)  |  Unlinked Benign Event (E6) isolated at R = 0.084 (LOW)',
+            ha='center', va='center', fontsize=6.8, fontweight='bold', color='#1e293b')
     fig.tight_layout(pad=0.15)
     plt.savefig(os.path.join(PLOTS_DIR, 'fig4_kg_pipeline.png'), dpi=300, facecolor='#f8fafc')
     plt.close()
@@ -357,45 +363,52 @@ def build_paper():
     """
 
     svg_fig4 = """
-    <svg viewBox="0 0 660 112" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; background:#f8fafc; border:1px solid #cbd5e1; border-radius:4px;">
+    <svg viewBox="0 0 660 132" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; background:#f8fafc; border:1px solid #cbd5e1; border-radius:4px;">
         <defs>
             <marker id="arrowGray" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-                <path d="M0,0.5 L5,3 L0,5.5 z" fill="#475569"/>
+                <path d="M0,0.5 L5,3 L0,5.5 z" fill="#334155"/>
             </marker>
         </defs>
 
-        <rect x="10" y="24" width="114" height="62" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>
-        <text x="67" y="47" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Stage 1: Recon</text>
-        <text x="67" y="63" fill="#7dd3fc" font-size="9.2" text-anchor="middle" font-family="Arial, sans-serif">Port Scans /</text>
-        <text x="67" y="75" fill="#7dd3fc" font-size="9.2" text-anchor="middle" font-family="Arial, sans-serif">Phishing URL</text>
+        <rect x="10" y="14" width="114" height="62" rx="5" fill="#0f172a" stroke="#0ea5e9" stroke-width="1.6"/>
+        <text x="67" y="34" fill="#ffffff" font-size="10.2" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">1. Recon (E1)</text>
+        <text x="67" y="49" fill="#7dd3fc" font-size="8.8" text-anchor="middle" font-family="Arial, sans-serif">Port Scan</text>
+        <text x="67" y="63" fill="#bae6fd" font-size="8.5" text-anchor="middle" font-family="Arial, sans-serif">R = 0.366 (MED)</text>
 
-        <line x1="124" y1="55" x2="138" y2="55" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+        <line x1="124" y1="45" x2="138" y2="45" stroke="#334155" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+        <text x="131" y="36" fill="#0369a1" font-size="8" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">0.89</text>
 
-        <rect x="142" y="24" width="114" height="62" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>
-        <text x="199" y="47" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Stage 2: Intrusion</text>
-        <text x="199" y="63" fill="#7dd3fc" font-size="9.2" text-anchor="middle" font-family="Arial, sans-serif">Credential Theft</text>
-        <text x="199" y="75" fill="#7dd3fc" font-size="9.2" text-anchor="middle" font-family="Arial, sans-serif">&amp; Initial Access</text>
+        <rect x="142" y="14" width="114" height="62" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="199" y="34" fill="#ffffff" font-size="10.2" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">2. Intrusion (E2)</text>
+        <text x="199" y="49" fill="#7dd3fc" font-size="8.8" text-anchor="middle" font-family="Arial, sans-serif">Phishing URL</text>
+        <text x="199" y="63" fill="#bae6fd" font-size="8.5" text-anchor="middle" font-family="Arial, sans-serif">R = 0.532 (HIGH)</text>
 
-        <line x1="256" y1="55" x2="270" y2="55" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+        <line x1="256" y1="45" x2="270" y2="45" stroke="#334155" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+        <text x="263" y="36" fill="#0369a1" font-size="8" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">0.86</text>
 
-        <rect x="274" y="24" width="114" height="62" rx="5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6"/>
-        <text x="331" y="47" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Stage 3: Escalation</text>
-        <text x="331" y="63" fill="#fcd34d" font-size="9.2" text-anchor="middle" font-family="Arial, sans-serif">Privilege</text>
-        <text x="331" y="75" fill="#fcd34d" font-size="9.2" text-anchor="middle" font-family="Arial, sans-serif">Exploitation</text>
+        <rect x="274" y="14" width="114" height="62" rx="5" fill="#0f172a" stroke="#f59e0b" stroke-width="1.6"/>
+        <text x="331" y="34" fill="#ffffff" font-size="10.2" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">3. Escalation (E3)</text>
+        <text x="331" y="49" fill="#fcd34d" font-size="8.8" text-anchor="middle" font-family="Arial, sans-serif">Token &amp; Sudo</text>
+        <text x="331" y="63" fill="#fde68a" font-size="8.5" text-anchor="middle" font-family="Arial, sans-serif">R = 0.573 (HIGH)</text>
 
-        <line x1="388" y1="55" x2="402" y2="55" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+        <line x1="388" y1="45" x2="402" y2="45" stroke="#334155" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+        <text x="395" y="36" fill="#0369a1" font-size="8" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">0.83</text>
 
-        <rect x="406" y="24" width="114" height="62" rx="5" fill="#0f172a" stroke="#ef4444" stroke-width="1.6"/>
-        <text x="463" y="47" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Stage 4: Lateral</text>
-        <text x="463" y="63" fill="#fca5a5" font-size="9.2" text-anchor="middle" font-family="Arial, sans-serif">Internal Host</text>
-        <text x="463" y="75" fill="#fca5a5" font-size="9.2" text-anchor="middle" font-family="Arial, sans-serif">Movement</text>
+        <rect x="406" y="14" width="114" height="62" rx="5" fill="#0f172a" stroke="#ef4444" stroke-width="1.6"/>
+        <text x="463" y="34" fill="#ffffff" font-size="10.2" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">4. Lateral (E4)</text>
+        <text x="463" y="49" fill="#fca5a5" font-size="8.8" text-anchor="middle" font-family="Arial, sans-serif">SMB Pivot</text>
+        <text x="463" y="63" fill="#fecaca" font-size="8.5" text-anchor="middle" font-family="Arial, sans-serif">R = 0.668 (HIGH)</text>
 
-        <line x1="520" y1="55" x2="534" y2="55" stroke="#475569" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+        <line x1="520" y1="45" x2="534" y2="45" stroke="#334155" stroke-width="1.8" marker-end="url(#arrowGray)"/>
+        <text x="527" y="36" fill="#0369a1" font-size="8" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">0.84</text>
 
-        <rect x="538" y="24" width="112" height="62" rx="5" fill="#14532d" stroke="#22c55e" stroke-width="1.6"/>
-        <text x="594" y="47" fill="#ffffff" font-size="10.5" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Stage 5: Exfiltrate</text>
-        <text x="594" y="63" fill="#bbf7d0" font-size="9.2" text-anchor="middle" font-family="Arial, sans-serif">Data Theft</text>
-        <text x="594" y="75" fill="#bbf7d0" font-size="9.2" text-anchor="middle" font-family="Arial, sans-serif">Prevented</text>
+        <rect x="538" y="14" width="112" height="62" rx="5" fill="#14532d" stroke="#22c55e" stroke-width="1.6"/>
+        <text x="594" y="34" fill="#ffffff" font-size="10.0" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">5. Exfiltrate (E5)</text>
+        <text x="594" y="49" fill="#bbf7d0" font-size="8.8" text-anchor="middle" font-family="Arial, sans-serif">Archive Theft</text>
+        <text x="594" y="63" fill="#dcfce7" font-size="8.5" text-anchor="middle" font-family="Arial, sans-serif">R = 0.732 (CRIT)</text>
+
+        <rect x="10" y="88" width="640" height="32" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+        <text x="330" y="108" fill="#1e293b" font-size="9.5" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">Shared Entity + Time Decay (Eq. 9, c_ij &ge; 0.35) &#8594; Unified CHAIN-1   |   Benign Event (E6) Unlinked: R = 0.084 (LOW)</text>
     </svg>
     """
 
@@ -613,9 +626,28 @@ def build_paper():
             margin-bottom: 3px;
         }}
         .algo-body {{
-            font-family: 'Courier New', Courier, monospace;
-            white-space: pre;
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 7.45pt;
+            line-height: 1.32;
             margin: 0;
+        }}
+        .algo-line {{
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 6px;
+        }}
+        .algo-eq {{
+            color: #334155;
+            font-size: 6.9pt;
+            white-space: nowrap;
+        }}
+        .algo-meta {{
+            font-size: 7.35pt;
+            margin-bottom: 3px;
+            color: #0f172a;
+            border-bottom: 0.5pt dashed #cbd5e1;
+            padding-bottom: 2px;
         }}
         .references {{
             font-size: 7.4pt;
@@ -908,25 +940,28 @@ def build_paper():
         <p class="no-indent">where policy weights <i>w</i><sub>1</sub> + <i>w</i><sub>2</sub> + <i>w</i><sub>3</sub> = 1 (default 0.45, 0.25, 0.30) prioritize nodes bridging Stage 1/2 phishing compromises to Stage 3/4 lateral movement and Stage 5 exfiltration (Fig. 4). Algorithm 1 summarizes the unified pipeline.</p>
 
         <div class="algo-box">
-            <div class="algo-title">Algorithm 1: Real-Time URL Threat Scoring &amp; KG Correlation</div>
-            <div class="algo-body">Input: Stream E = {{e_1,...,e_m}}, window &Delta;t, threshold &tau;_corr
-Output: XAI Threat Reports &amp; Ranked Attack Graph G(V, E)
-1: for each event e_i in E do
-2:   X_i &larr; Extract26(Sanitize(e_i.url))          [Eq. (1)]
-3:   P_i &larr; Classify(StandardScale(X_i))     [Eqs. (2)-(3)]
-4:   &Delta;&ell;_i &larr; ComputeDirectionalXAI(X_i)    [Eqs. (7)-(8)]
-5:   Insert node v_i into G with score P_i
-6:   for active v_j in [t_i - &Delta;t, t_i] do
-7:     c_ij &larr; exp(-|t_i-t_j|/&Delta;t)*I(ent_i==ent_j) [Eq. (9)]
-8:     if c_ij &ge; &tau;_corr then Add edge (v_j &rarr; v_i, c_ij)
-9:   Compute Brandes centrality C_B(v_i) over G
-10:  R_node(v_i) &larr; w1*P_i + w2*C_B(v_i) + w3*S_m[Eq. (10)]
-11: return Prioritized Attack Chains &amp; XAI Explanations</div>
+            <div class="algo-title">Algorithm 1: Real-Time URL Scoring &amp; Kill-Chain Correlation</div>
+            <div class="algo-meta">
+                <strong>Input:</strong> Security events <i>E</i> = &#123;<i>e</i><sub>1</sub>, &hellip;, <i>e<sub>m</sub></i>&#125;, time window &Delta;<i>t</i>, link threshold &tau;<sub>corr</sub><br>
+                <strong>Output:</strong> Ranked Attack Graph <i>G</i>(<i>V</i>, <i>E</i>) &amp; signed per-URL explanations
+            </div>
+            <div class="algo-body">
+                <div class="algo-line"><span><strong>1: for each</strong> incoming event <i>e<sub>i</sub></i> &isin; <i>E</i> <strong>do</strong></span><span></span></div>
+                <div class="algo-line"><span>&nbsp;&nbsp;<strong>2:</strong> Clean URL string &amp; extract 26 features <b>X</b><sub><i>i</i></sub></span><span class="algo-eq">[Eq. (1)]</span></div>
+                <div class="algo-line"><span>&nbsp;&nbsp;<strong>3:</strong> Scale <b>X</b><sub><i>i</i></sub> &amp; predict phishing probability <i>P<sub>i</sub></i> &isin; [0, 1]</span><span class="algo-eq">[Eqs. (2)–(3)]</span></div>
+                <div class="algo-line"><span>&nbsp;&nbsp;<strong>4:</strong> Run log-odds ablation &Delta;&#8467;<sub><i>i</i></sub> to explain risk/safety</span><span class="algo-eq">[Eqs. (7)–(8)]</span></div>
+                <div class="algo-line"><span>&nbsp;&nbsp;<strong>5:</strong> Add node <i>v<sub>i</sub></i> to graph <i>G</i> (timestamp <i>t<sub>i</sub></i>, entity ID, <i>P<sub>i</sub></i>)</span><span></span></div>
+                <div class="algo-line"><span>&nbsp;&nbsp;<strong>6: for each</strong> active node <i>v<sub>j</sub></i> in window [<i>t<sub>i</sub></i> &minus; &Delta;<i>t</i>, <i>t<sub>i</sub></i>] <strong>do</strong></span><span></span></div>
+                <div class="algo-line"><span>&nbsp;&nbsp;&nbsp;&nbsp;<strong>7:</strong> Score time-entity link <i>c<sub>ij</sub></i> via decay &amp; entity match</span><span class="algo-eq">[Eq. (9)]</span></div>
+                <div class="algo-line"><span>&nbsp;&nbsp;&nbsp;&nbsp;<strong>8: if</strong> <i>c<sub>ij</sub></i> &ge; &tau;<sub>corr</sub> <strong>then</strong> link directed edge (<i>v<sub>j</sub></i> &rarr; <i>v<sub>i</sub></i>, <i>c<sub>ij</sub></i>)</span><span></span></div>
+                <div class="algo-line"><span>&nbsp;&nbsp;<strong>9:</strong> Compute centrality <i>C<sub>B</sub></i>(<i>v<sub>i</sub></i>) &amp; total risk score <i>R</i><sub>node</sub>(<i>v<sub>i</sub></i>)</span><span class="algo-eq">[Eq. (10)]</span></div>
+                <div class="algo-line"><span><strong>10: return</strong> Prioritized attack chains (<i>R</i><sub>node</sub>) &amp; XAI reports</span><span></span></div>
+            </div>
         </div>
 
         <figure>
             {svg_fig4}
-            <figcaption>Fig. 4. Knowledge Graph multi-stage attack correlation across MITRE ATT&amp;CK phases.</figcaption>
+            <figcaption>Fig. 4. Worked Knowledge Graph kill-chain correlation (CHAIN-1) linking Stages 1–5 while isolating benign noise (E6).</figcaption>
         </figure>
 
         <figure>
