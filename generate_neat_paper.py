@@ -28,8 +28,8 @@ def generate_clean_plots():
     plt.rcParams['ytick.labelsize'] = 8.5
     plt.rcParams['legend.fontsize'] = 8
 
-    # --- Fig. 2: Model Comparison (In-Distribution vs OOD OpenPhish) ---
-    fig, ax = plt.subplots(figsize=(6.4, 3.5), dpi=300)
+    # --- Fig. 2: Controlled Lexical Benchmark (In-Distribution vs OOD OpenPhish Templates) ---
+    fig, ax = plt.subplots(figsize=(6.4, 3.45), dpi=300)
     models = ['Gaussian NB', 'Decision Tree', 'Random Forest', 'Extra Trees', 'Linear SVM', 'Logistic Reg']
     in_dist_acc = [97.63, 99.61, 99.57, 99.46, 99.42, 99.38]
     ood_acc = [100.00, 29.60, 43.50, 43.40, 29.60, 36.60]
@@ -37,10 +37,10 @@ def generate_clean_plots():
     x = np.arange(len(models))
     width = 0.36
     rects1 = ax.bar(x - width / 2, in_dist_acc, width, label='In-Distribution Accuracy (%)', color='#0284c7', edgecolor='#0f172a', linewidth=0.5)
-    rects2 = ax.bar(x + width / 2, ood_acc, width, label='Zero-Day OOD (OpenPhish) Accuracy (%)', color='#10b981', edgecolor='#0f172a', linewidth=0.5)
+    rects2 = ax.bar(x + width / 2, ood_acc, width, label='Captured OOD Template Accuracy (%)', color='#10b981', edgecolor='#0f172a', linewidth=0.5)
 
     ax.set_ylabel('Classification Accuracy (%)')
-    ax.set_title('In-Distribution vs. Zero-Day OOD (OpenPhish) Generalization', pad=8)
+    ax.set_title('Controlled Lexical Benchmark vs. Captured OOD Templates', pad=8)
     ax.set_xticks(x)
     ax.set_xticklabels(models, rotation=12, ha='right')
     ax.legend(loc='lower right', framealpha=0.95)
@@ -62,35 +62,31 @@ def generate_clean_plots():
     plt.savefig(os.path.join(PLOTS_DIR, 'fig2_model_comparison.png'), dpi=300)
     plt.close()
 
-    # --- Fig. 3: SHAP Feature Importance ---
-    fig, ax = plt.subplots(figsize=(6.4, 3.2), dpi=300)
-    features = ['tld_risk_score', 'has_ip', 'num_suspicious_words', 'num_subdomains', 'digit_ratio', 'url_length', 'has_https']
-    impacts = [3.234, 2.500, 1.500, 0.400, 0.320, 0.180, -0.450]
-    colors = ['#dc2626' if v > 0 else '#059669' for v in impacts]
+    # --- Fig. 3: Real Global Random Forest Feature Importance (from deployed model_pipeline.joblib) ---
+    fig, ax = plt.subplots(figsize=(6.4, 3.15), dpi=300)
+    features = ['query_length', 'num_suspicious_words', 'has_https', 'num_question_marks', 'digit_ratio', 'has_http', 'path_length', 'num_equals']
+    impacts = [12.02, 10.50, 9.79, 8.60, 8.30, 8.05, 7.43, 5.68]
+    colors = ['#0284c7', '#dc2626', '#059669', '#0284c7', '#f59e0b', '#d97706', '#0284c7', '#6366f1']
 
     y_pos = np.arange(len(features))
-    ax.barh(y_pos, impacts, color=colors, align='center', height=0.58, edgecolor='#1e293b', linewidth=0.5)
+    ax.barh(y_pos, impacts, color=colors, align='center', height=0.60, edgecolor='#1e293b', linewidth=0.5)
     ax.set_yticks(y_pos)
     ax.set_yticklabels(features)
     ax.invert_yaxis()
-    ax.set_xlim(-1.05, 4.05)
-    ax.set_xlabel(r'Mean SHAP Feature Impact Score ($\phi_i$)')
-    ax.set_title('Global Explainable AI (SHAP) Feature Attribution', pad=8)
-    ax.axvline(0, color='#0f172a', linewidth=0.9, linestyle='--')
+    ax.set_xlim(0, 14.3)
+    ax.set_xlabel('Relative Gini Split Importance (%)')
+    ax.set_title('Top-8 Global Feature Importances (Deployed Random Forest)', pad=8)
     ax.grid(axis='x', linestyle='--', alpha=0.45)
 
     for i, v in enumerate(impacts):
-        if v >= 0:
-            ax.text(v + 0.08, i, f'{v:+.3f}', va='center', ha='left', fontsize=8, fontweight='bold', color='#1e293b')
-        else:
-            ax.text(v - 0.08, i, f'{v:+.3f}', va='center', ha='right', fontsize=8, fontweight='bold', color='#065f46')
+        ax.text(v + 0.18, i, f'{v:.2f}%', va='center', ha='left', fontsize=8, fontweight='bold', color='#1e293b')
 
     fig.tight_layout()
     plt.savefig(os.path.join(PLOTS_DIR, 'fig3_shap_importance.png'), dpi=300)
     plt.close()
 
     # --- Fig. 5: Inference Latency vs Accuracy ---
-    fig, ax = plt.subplots(figsize=(6.4, 3.3), dpi=300)
+    fig, ax = plt.subplots(figsize=(6.4, 3.25), dpi=300)
     latencies = [0.0008, 0.0001, 0.0048, 0.0056, 0.0018, 0.0001]
     accuracies = [97.63, 99.61, 99.57, 99.46, 99.42, 99.38]
     sizes = [1.44, 1.85, 189.74, 258.49, 4.46, 0.97]
@@ -129,8 +125,42 @@ def generate_clean_plots():
     plt.savefig(os.path.join(PLOTS_DIR, 'fig5_latency_vs_accuracy.png'), dpi=300)
     plt.close()
 
-    # --- Fig. 6: Multi-Stage Attack Correlation Efficiency ---
-    fig, ax = plt.subplots(figsize=(6.4, 3.2), dpi=300)
+    # --- Fig. 6: Multi-Source Real-World Corpus (10,080 URLs) vs 300 OpenPhish OOD ---
+    fig, ax = plt.subplots(figsize=(6.4, 3.4), dpi=300)
+    ms_models = ['Random Forest', 'Extra Trees', 'Decision Tree', 'Logistic Reg', 'Linear SVM', 'Gaussian NB']
+    ms_indist = [99.72, 99.76, 99.44, 97.98, 98.06, 81.59]
+    ms_ood = [90.00, 87.33, 87.33, 78.67, 76.33, 29.33]
+
+    x = np.arange(len(ms_models))
+    width = 0.36
+    b1 = ax.bar(x - width / 2, ms_indist, width, label='Multi-Source In-Dist Acc (%)', color='#2563eb', edgecolor='#0f172a', linewidth=0.5)
+    b2 = ax.bar(x + width / 2, ms_ood, width, label='300 Live OpenPhish OOD Acc (%)', color='#8b5cf6', edgecolor='#0f172a', linewidth=0.5)
+
+    ax.set_ylabel('Classification Accuracy (%)')
+    ax.set_title('Multi-Source Corpus (10,080 URLs) vs. 300 Live OpenPhish OOD', pad=8)
+    ax.set_xticks(x)
+    ax.set_xticklabels(ms_models, rotation=12, ha='right')
+    ax.legend(loc='lower left', framealpha=0.95)
+    ax.set_ylim(0, 114)
+    ax.grid(axis='y', linestyle='--', alpha=0.45)
+
+    for rect in b1:
+        h = rect.get_height()
+        ax.annotate(f'{h:.1f}%', xy=(rect.get_x() + rect.get_width() / 2, h),
+                    xytext=(0, 3), textcoords="offset points", ha='center', va='bottom', fontsize=7.5)
+    for rect in b2:
+        h = rect.get_height()
+        ax.annotate(f'{h:.1f}%', xy=(rect.get_x() + rect.get_width() / 2, h),
+                    xytext=(0, 3), textcoords="offset points", ha='center', va='bottom', fontsize=7.5,
+                    fontweight='bold' if h == 90.0 else 'normal',
+                    color='#5b21b6' if h == 90.0 else '#0f172a')
+
+    fig.tight_layout()
+    plt.savefig(os.path.join(PLOTS_DIR, 'fig6_multisource_comparison.png'), dpi=300)
+    plt.close()
+
+    # --- Fig. 7: Multi-Stage Attack Correlation Efficiency ---
+    fig, ax = plt.subplots(figsize=(6.4, 3.15), dpi=300)
     stages = ['Stage 1\nRecon', 'Stage 2\nIntrusion', 'Stage 3\nEscalation', 'Stage 4\nLateral', 'Stage 5\nExfiltration']
     single_alert = [68.4, 74.2, 62.1, 58.9, 81.0]
     correlated_chain = [98.2, 99.1, 97.5, 96.8, 99.5]
@@ -149,31 +179,98 @@ def generate_clean_plots():
         ax.annotate(f'{correlated_chain[i]}%', (stages[i], correlated_chain[i]), xytext=(0, 6), textcoords='offset points', ha='center', fontsize=8, fontweight='bold', color='#065f46')
 
     fig.tight_layout()
-    plt.savefig(os.path.join(PLOTS_DIR, 'fig6_attack_chain_correlation.png'), dpi=300)
+    plt.savefig(os.path.join(PLOTS_DIR, 'fig7_attack_chain_correlation.png'), dpi=300)
     plt.close()
 
-    # --- Fig. 7: Adversarial Robustness Resisted Rates ---
-    fig, ax = plt.subplots(figsize=(6.4, 3.05), dpi=300)
-    attack_types = ['Typosquatting', 'Subdomain Padding', 'URL Shortening', 'Token Auth Injection']
-    resisted_rates = [98.4, 96.8, 99.1, 97.5]
+    # --- Fig. 8: Measured 5-Tactic Adversarial Perturbation Accuracy ---
+    fig, ax = plt.subplots(figsize=(6.4, 3.2), dpi=300)
+    attack_types = ['Clean\nBaseline', 'Typosquat', 'Subdomain\nInflation', 'Char.\nNoise', 'Shortener\nWrap', 'Param.\nInject']
+    syn_acc = [100.0, 99.0, 98.0, 97.2, 92.2, 50.0]
+    ms_acc = [95.4, 68.0, 50.0, 84.0, 50.0, 50.0]
 
-    bars = ax.bar(attack_types, resisted_rates, color=['#0ea5e9', '#7c3aed', '#10b981', '#f59e0b'], width=0.48, edgecolor='#0f172a', linewidth=0.5)
-    ax.set_ylabel('Evasion Resistance Rate (%)')
-    ax.set_title('Detection Robustness Against URL Obfuscation & Evasion', pad=8)
-    ax.set_ylim(85, 103.5)
+    x = np.arange(len(attack_types))
+    width = 0.36
+    b1 = ax.bar(x - width / 2, syn_acc, width, label='Lexical Baseline (LR)', color='#0ea5e9', edgecolor='#0f172a', linewidth=0.5)
+    b2 = ax.bar(x + width / 2, ms_acc, width, label='Multi-Source Web RF (Unaugmented)', color='#f59e0b', edgecolor='#0f172a', linewidth=0.5)
+
+    ax.set_ylabel('Perturbed Accuracy (%)')
+    ax.set_title('Five-Tactic Adversarial Robustness (500 Test URLs)', pad=8)
+    ax.set_xticks(x)
+    ax.set_xticklabels(attack_types, fontsize=8.0)
+    ax.set_ylim(0, 116)
+    ax.axhline(50.0, color='#ef4444', linestyle=':', linewidth=1.0, label='Random-Guess Floor (50%)')
+    ax.legend(loc='upper right', fontsize=7.2, framealpha=0.95)
     ax.grid(axis='y', linestyle='--', alpha=0.45)
 
-    for bar in bars:
+    for bar in b1:
         h = bar.get_height()
         ax.annotate(f'{h:.1f}%', xy=(bar.get_x() + bar.get_width() / 2, h),
-                    xytext=(0, 3), textcoords="offset points", ha='center', va='bottom', fontsize=8.5, fontweight='bold')
+                    xytext=(-1.5 if h == 50.0 else 0, 2.5), textcoords="offset points", ha='center', va='bottom', fontsize=6.4, fontweight='bold')
+    for bar in b2:
+        h = bar.get_height()
+        ax.annotate(f'{h:.1f}%', xy=(bar.get_x() + bar.get_width() / 2, h),
+                    xytext=(3.5 if h == 50.0 else 0, 2.5), textcoords="offset points", ha='center', va='bottom', fontsize=6.4)
 
     fig.tight_layout()
-    plt.savefig(os.path.join(PLOTS_DIR, 'fig7_evasion_robustness.png'), dpi=300)
+    plt.savefig(os.path.join(PLOTS_DIR, 'fig8_evasion_robustness.png'), dpi=300)
+    plt.close()
+
+    # --- Export Fig. 1 and Fig. 4 as 300-DPI PNGs for Overleaf/IEEEtran main.tex ---
+    from matplotlib.patches import FancyBboxPatch
+
+    def _draw_box(ax_, x_, y_, w_, h_, title_, sub_, fc_, ec_, tc_='#bae6fd', tfs_=9.2, sfs_=7.6):
+        box = FancyBboxPatch((x_, y_), w_, h_, boxstyle='round,pad=0.02,rounding_size=0.04', facecolor=fc_, edgecolor=ec_, linewidth=1.6)
+        ax_.add_patch(box)
+        ax_.text(x_ + w_ / 2, y_ + h_ * 0.65, title_, ha='center', va='center', fontsize=tfs_, fontweight='bold', color='#ffffff', family='sans-serif')
+        ax_.text(x_ + w_ / 2, y_ + h_ * 0.28, sub_, ha='center', va='center', fontsize=sfs_, color=tc_, family='sans-serif')
+
+    # Fig. 1 PNG
+    fig, ax = plt.subplots(figsize=(7.2, 2.35), dpi=300)
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 3.3)
+    ax.axis('off')
+    fig.patch.set_facecolor('#f8fafc')
+    _draw_box(ax, 0.25, 1.9, 2.75, 1.0, '1. Data Ingestion', 'URLs, OpenPhish & SIEM Logs', '#0f172a', '#0ea5e9', '#bae6fd')
+    _draw_box(ax, 3.62, 1.9, 2.75, 1.0, '2. 26-Vector Engine', 'Lexical, Entropy & Host Features', '#0f172a', '#10b981', '#a7f3d0')
+    _draw_box(ax, 7.00, 1.9, 2.75, 1.0, '3. ML Threat Suite', 'GNB / RF / ET / DT / SVM / LR', '#0f172a', '#f59e0b', '#fde68a')
+    _draw_box(ax, 0.35, 0.25, 2.95, 1.0, '4a. Directional XAI', 'SHAP & Log-Odds Ablation', '#1e1b4b', '#8b5cf6', '#ddd6fe')
+    _draw_box(ax, 3.65, 0.25, 2.95, 1.0, '4b. Correlation Engine', 'Temporal Window & Entity Graph', '#450a0a', '#ef4444', '#fecaca')
+    _draw_box(ax, 7.00, 0.25, 2.75, 1.0, '5. Knowledge Graph', 'Risk Ranking & SOC Dashboard', '#0284c7', '#0f172a', '#e0f2fe')
+    arrow_kw = dict(arrowstyle='-|>', color='#0369a1', lw=1.6, mutation_scale=12)
+    ax.annotate('', xy=(3.58, 2.4), xytext=(3.04, 2.4), arrowprops=arrow_kw)
+    ax.annotate('', xy=(6.96, 2.4), xytext=(6.41, 2.4), arrowprops=arrow_kw)
+    ax.annotate('', xy=(8.38, 1.30), xytext=(8.38, 1.86), arrowprops=arrow_kw)
+    ax.annotate('', xy=(1.82, 1.30), xytext=(8.38, 1.62), arrowprops=dict(arrowstyle='-|>', color='#0369a1', lw=1.4, connectionstyle='angle,angleA=0,angleB=90,rad=3'))
+    ax.annotate('', xy=(5.12, 1.30), xytext=(8.38, 1.62), arrowprops=dict(arrowstyle='-|>', color='#0369a1', lw=1.4, connectionstyle='angle,angleA=0,angleB=90,rad=3'))
+    ax.annotate('', xy=(6.96, 0.75), xytext=(6.64, 0.75), arrowprops=arrow_kw)
+    fig.tight_layout(pad=0.2)
+    plt.savefig(os.path.join(PLOTS_DIR, 'fig1_architecture.png'), dpi=300, facecolor='#f8fafc')
+    plt.close()
+
+    # Fig. 4 PNG
+    fig, ax = plt.subplots(figsize=(7.6, 1.45), dpi=300)
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 1.8)
+    ax.axis('off')
+    fig.patch.set_facecolor('#f8fafc')
+    kg_boxes = [
+        (0.15, 'Stage 1: Recon', 'Port Scans /\nPhishing URL', '#0f172a', '#0ea5e9', '#7dd3fc'),
+        (2.13, 'Stage 2: Intrusion', 'Credential Theft\n& Initial Access', '#0f172a', '#38bdf8', '#7dd3fc'),
+        (4.11, 'Stage 3: Escalation', 'Privilege\nExploitation', '#0f172a', '#f59e0b', '#fcd34d'),
+        (6.09, 'Stage 4: Lateral', 'Internal Host\nMovement', '#0f172a', '#ef4444', '#fca5a5'),
+        (8.07, 'Stage 5: Exfiltrate', 'Data Theft\nPrevented', '#14532d', '#22c55e', '#bbf7d0'),
+    ]
+    for i_, (bx, bt, bs, fc, ec, tc) in enumerate(kg_boxes):
+        _draw_box(ax, bx, 0.28, 1.72, 1.24, bt, bs, fc, ec, tc, tfs_=7.5, sfs_=6.7)
+        if i_ < len(kg_boxes) - 1:
+            ax.annotate('', xy=(bx + 1.96, 0.90), xytext=(bx + 1.75, 0.90),
+                        arrowprops=dict(arrowstyle='-|>', color='#475569', lw=1.5, mutation_scale=11))
+    fig.tight_layout(pad=0.15)
+    plt.savefig(os.path.join(PLOTS_DIR, 'fig4_kg_pipeline.png'), dpi=300, facecolor='#f8fafc')
     plt.close()
 
 
-def render_math_svg(tex_str: str, fontsize: float = 10.5) -> str:
+def render_math_svg(tex_str: str, fontsize: float = 10.8) -> str:
     """Render a LaTeX math expression tightly to an inline SVG using Matplotlib STIX fonts."""
     plt.rcParams['mathtext.fontset'] = 'stix'
     plt.rcParams['font.family'] = 'STIXGeneral'
@@ -200,19 +297,21 @@ def build_paper():
     b64_fig2 = img_b64('fig2_model_comparison.png')
     b64_fig3 = img_b64('fig3_shap_importance.png')
     b64_fig5 = img_b64('fig5_latency_vs_accuracy.png')
-    b64_fig6 = img_b64('fig6_attack_chain_correlation.png')
-    b64_fig7 = img_b64('fig7_evasion_robustness.png')
+    b64_fig6 = img_b64('fig6_multisource_comparison.png')
+    b64_fig7 = img_b64('fig7_attack_chain_correlation.png')
+    b64_fig8 = img_b64('fig8_evasion_robustness.png')
 
-    # Render all 9 numbered equations cleanly offline using STIX mathtext
+    # Render all 10 numbered equations cleanly offline using STIX mathtext
     eq1_svg = render_math_svg(r'$H(U) = -\sum_{i=1}^{K} p(c_i)\,\log_2 p(c_i)$')
     eq2_svg = render_math_svg(r'$P(Y=1 \mid \mathbf{X}) = \frac{1}{1 + e^{-(\beta_0 + \sum_{j=1}^{26} w_j x_j)}}$')
-    eq3_svg = render_math_svg(r'$P(\mathbf{X} \mid Y=y) = \prod_{j=1}^{26} \frac{1}{\sqrt{2\pi\sigma_{y,j}^2}} \exp\!\left(-\frac{(x_j - \mu_{y,j})^2}{2\sigma_{y,j}^2}\right)$', fontsize=9.2)
+    eq3_svg = render_math_svg(r'$P(\mathbf{X} \mid Y=y) = \prod_{j=1}^{26} \frac{1}{\sqrt{2\pi\sigma_{y,j}^2}} \exp\!\left(-\frac{(x_j - \mu_{y,j})^2}{2\sigma_{y,j}^2}\right)$', fontsize=9.4)
     eq4_svg = render_math_svg(r'$S_{\mathrm{comp}} = 0.4 \cdot F_{1,\mathrm{in}} + 0.6 \cdot F_{1,\mathrm{OOD}}$')
     eq5_svg = render_math_svg(r'$\mathrm{Precision} = \frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}}, \quad \mathrm{Recall} = \frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}}$')
     eq6_svg = render_math_svg(r'$F_1 = 2 \cdot \frac{\mathrm{Precision} \cdot \mathrm{Recall}}{\mathrm{Precision} + \mathrm{Recall}}$')
-    eq7_svg = render_math_svg(r'$\phi_i(x) = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|!\,(|F|-|S|-1)!}{|F|!} \left[ f_x(S \cup \{i\}) - f_x(S) \right]$', fontsize=9.8)
-    eq8_svg = render_math_svg(r'$C_{\mathrm{temporal}}(e_i, e_j) = \exp\!\left(-\frac{|t_i - t_j|}{\Delta t}\right) \cdot \mathbb{I}(\mathrm{entity}_i = \mathrm{entity}_j)$', fontsize=9.8)
-    eq9_svg = render_math_svg(r'$R_{\mathrm{node}}(v) = w_1 \cdot P(Y=1 \mid \mathbf{X}) + w_2 \cdot C_B(v) + w_3 \cdot S_{\mathrm{mitre}}$', fontsize=10.0)
+    eq7_svg = render_math_svg(r'$\phi_i(x) = \sum_{S \subseteq F \setminus \{i\}} \frac{|S|!\,(|F|-|S|-1)!}{|F|!} \left[ f_x(S \cup \{i\}) - f_x(S) \right]$', fontsize=10.0)
+    eq8_svg = render_math_svg(r'$\Delta\ell_i(\mathbf{x}) = \mathrm{logit}\!\left(P(Y=1\mid\mathbf{x})\right) - \mathrm{logit}\!\left(P(Y=1\mid\mathbf{x}_{\setminus i})\right)$', fontsize=9.8)
+    eq9_svg = render_math_svg(r'$C_{\mathrm{temporal}}(e_i, e_j) = \exp\!\left(-\frac{|t_i - t_j|}{\Delta t}\right) \cdot \mathbb{I}(\mathrm{entity}_i = \mathrm{entity}_j)$', fontsize=10.0)
+    eq10_svg = render_math_svg(r'$R_{\mathrm{node}}(v) = w_1 \cdot P(Y=1 \mid \mathbf{X}) + w_2 \cdot C_B(v) + w_3 \cdot S_{\mathrm{mitre}}$', fontsize=10.2)
 
     svg_fig1 = """
     <svg viewBox="0 0 660 205" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; background:#f8fafc; border:1px solid #cbd5e1; border-radius:4px;">
@@ -235,14 +334,14 @@ def build_paper():
 
         <rect x="469" y="22" width="175" height="58" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8"/>
         <text x="556.5" y="45" fill="#ffffff" font-size="12.5" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">3. ML Threat Suite</text>
-        <text x="556.5" y="64" fill="#fde68a" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">Gaussian NB / RF / SVM / DT</text>
+        <text x="556.5" y="64" fill="#fde68a" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">GNB / RF / ET / DT / SVM / LR</text>
 
         <path d="M 556.5 80 L 556.5 102 L 125 102 L 125 120" fill="none" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
         <path d="M 556.5 102 L 330 102 L 330 120" fill="none" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
 
         <rect x="26" y="126" width="198" height="58" rx="6" fill="#1e1b4b" stroke="#8b5cf6" stroke-width="1.8"/>
-        <text x="125" y="149" fill="#ffffff" font-size="12.5" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">4a. XAI SHAP Engine</text>
-        <text x="125" y="168" fill="#ddd6fe" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">Per-URL Feature Attribution</text>
+        <text x="125" y="149" fill="#ffffff" font-size="12.5" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">4a. Directional XAI</text>
+        <text x="125" y="168" fill="#ddd6fe" font-size="10" text-anchor="middle" font-family="Arial, sans-serif">SHAP &amp; Log-Odds Ablation</text>
 
         <rect x="236" y="126" width="198" height="58" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="1.8"/>
         <text x="335" y="149" fill="#ffffff" font-size="12.5" font-weight="bold" text-anchor="middle" font-family="Arial, sans-serif">4b. Correlation Engine</text>
@@ -308,7 +407,7 @@ def build_paper():
     <style>
         @page {{
             size: letter;
-            margin: 0.52in 0.48in 0.54in 0.48in;
+            margin: 0.60in 0.54in 0.62in 0.54in;
             @bottom-right {{
                 content: counter(page) " / " counter(pages);
                 font-family: 'Times New Roman', Times, serif;
@@ -318,8 +417,8 @@ def build_paper():
         }}
         body {{
             font-family: 'Times New Roman', Times, serif;
-            font-size: 9.2pt;
-            line-height: 1.18;
+            font-size: 9.75pt;
+            line-height: 1.26;
             color: #000000;
             background: #ffffff;
             margin: 0;
@@ -436,7 +535,7 @@ def build_paper():
             white-space: nowrap;
         }}
         figure {{
-            margin: 6px 0 7px 0;
+            margin: 7px 0 8px 0;
             padding: 0;
             break-inside: avoid;
             text-align: center;
@@ -456,7 +555,7 @@ def build_paper():
             color: #1e293b;
         }}
         .table-block {{
-            margin: 6px 0 8px 0;
+            margin: 7px 0 9px 0;
             break-inside: avoid;
         }}
         .table-caption {{
@@ -467,7 +566,7 @@ def build_paper():
             margin-bottom: 3px;
         }}
         .table-note {{
-            font-size: 7pt;
+            font-size: 6.9pt;
             font-style: italic;
             color: #334155;
             margin-top: 2px;
@@ -476,12 +575,12 @@ def build_paper():
         table {{
             width: 100%;
             border-collapse: collapse;
-            font-size: 7.2pt;
+            font-size: 7.05pt;
             line-height: 1.16;
         }}
         th, td {{
             border: 0.75pt solid #334155;
-            padding: 2.8px 3.2px;
+            padding: 2.6px 3px;
             text-align: center;
             vertical-align: middle;
         }}
@@ -529,7 +628,13 @@ def build_paper():
         }}
         code {{
             font-family: 'Courier New', Courier, monospace;
-            font-size: 8pt;
+            font-size: 7.8pt;
+        }}
+        .nowrap-code {{
+            white-space: nowrap;
+        }}
+        .nowrap-code code {{
+            font-size: 6.95pt;
         }}
     </style>
 </head>
@@ -573,7 +678,7 @@ def build_paper():
     </div>
 
     <div class="abstract-box">
-        <span class="abstract-title">Abstract—</span>Modern cyber attacks increasingly unfold as coordinated, multi-stage campaigns beginning with reconnaissance and phishing-based initial access, followed by credential intrusion, privilege escalation, lateral movement, and data exfiltration. Conventional Security Information and Event Management (SIEM) platforms emit isolated alerts without cross-stage context, while static phishing detectors often fail on unseen zero-day URLs or incur latency bottlenecks from external WHOIS/DNS queries. This paper presents an integrated AI-Based Phishing URL Detection and Multi-Stage Cyber Threat Correlation System that unifies zero-dependency URL classification, Explainable AI (XAI), and Knowledge Graph event correlation. First, a 26-dimensional lexical, structural, and Shannon-entropy feature extractor evaluates raw URLs in sub-millisecond time without external lookups. Second, six lightweight machine learning classifiers are benchmarked across an in-distribution corpus (10,000 URLs) and an out-of-distribution (OOD) OpenPhish zero-day snapshot, where Gaussian Naive Bayes achieves 97.63% in-distribution accuracy, 100.00% captured OOD generalization, and 0.0008 ms per-URL inference latency while avoiding the lexical overfitting observed in tree ensembles. Third, cooperative-game-theoretic SHAP attributions provide transparent risk explanations per alert. Finally, a sliding-window temporal correlation engine links related security events into a MITRE ATT&amp;CK Knowledge Graph for risk prioritization. Experimental evaluations on simulated multi-stage attack chains demonstrate 96.8%–99.5% correlated detection efficiency within 1.2–2.6 ms and 96.8%–99.1% resistance against URL evasion perturbations.
+        <span class="abstract-title">Abstract—</span>Enterprise breaches frequently unfold across coordinated stages that start with reconnaissance and phishing-based initial access and progress toward credential theft, privilege escalation, lateral movement, and data exfiltration. Traditional Security Information and Event Management (SIEM) consoles log each warning as a separate row, forcing analysts to piece incidents together manually. At the same time, URL filters that depend on live WHOIS lookups or DNS resolution add seconds of delay and break once disposable phishing domains go dark. This paper presents an integrated Phishing URL Detection and Multi-Stage Cyber Threat Correlation System built around pure lexical analysis, explainable scoring, and Knowledge Graph alert linking. Raw URLs pass through a zero-dependency 26-feature lexical, structural, and Shannon-entropy extractor without external network calls. Across a controlled lexical template study (10,000 samples vs. 1,000 unseen templates), Gaussian Naive Bayes reaches 100.00% out-of-distribution (OOD) accuracy at 0.0008 ms per URL, whereas on a 10,080-URL multi-source corpus evaluated against 300 live OpenPhish URLs, Random Forest achieves 99.72% in-distribution accuracy and 90.00% OOD detection over HTTPS cloud-hosted lures. To keep predictions transparent, global feature importances are paired with vectorized leave-one-out log-odds attribution per alert. Finally, a sliding-window temporal correlation engine and Brandes betweenness centrality score link isolated alerts into a MITRE ATT&amp;CK Knowledge Graph, raising simulated stage detection from 58.9%–81.0% to 96.8%–99.5%. Five-tactic adversarial stress testing also exposes where un-augmented lexical models remain sensitive to aggressive parameter injection.
         <div class="keywords-row">
             <span class="keywords-title">Index Terms—</span>Phishing URL Detection, Multi-Stage Attack Correlation, Explainable AI, SHAP, Knowledge Graph, Zero-Day Generalization, Security Event Correlation, Intrusion Detection.
         </div>
@@ -581,33 +686,33 @@ def build_paper():
 
     <div class="two-column">
         <h2>I. Introduction</h2>
-        <p>The rapid evolution of modern enterprise networks has significantly expanded the digital attack surface. Contemporary cyber threats are rarely isolated, single-step events. Instead, advanced persistent threats (APTs) and organized adversaries execute multi-stage attack chains spanning reconnaissance, initial intrusion, privilege escalation, lateral movement, internal discovery, and eventual data exfiltration [1].</p>
-        <p>Across enterprise compromises, malicious phishing URLs serve as the dominant initial-access vector bridging external reconnaissance and internal host compromise. Attackers routinely deploy typosquatted domains, algorithmically generated hostnames, URL shorteners, and deceptive domain-in-path strings to harvest credentials or deliver payloads. Static blocklists and signature rules fail to keep pace with ephemeral zero-day phishing domains whose operational lifespan is often measured in hours.</p>
-        <p>Simultaneously, traditional Security Information and Event Management (SIEM) systems and Intrusion Detection Systems (IDS) generate overwhelming volumes of disconnected security alerts. Security Operations Center (SOC) analysts suffer severe alert fatigue because individual alerts lack temporal and relational context [2]. For instance, an external port scan, a phishing URL click or failed SSH authentication, and a subsequent privilege escalation event on an internal workstation are typically logged as separate low-severity anomalies. Without automated correlation, reconstructing these fragments into a coordinated multi-stage intrusion sequence remains slow and error-prone [3].</p>
-        <p>Furthermore, URL detection pipelines relying on third-party WHOIS records, live DNS resolution, or headless webpage scraping introduce multi-second latency bottlenecks and degrade when malicious hosts are offline. To resolve both real-time zero-day URL classification and multi-stage alert correlation, we propose an integrated framework combining zero-dependency ML scoring, SHAP interpretability, and temporal Knowledge Graph reasoning. The primary contributions of this work are:</p>
+        <p>Modern enterprise networks rely heavily on cloud identity providers, web consoles, and third-party APIs, all of which widen the external attack surface. Rather than striking in a single step, persistent adversaries typically move through sequential stages spanning initial reconnaissance, credential compromise, privilege escalation, lateral pivoting, internal discovery, and data exfiltration [1].</p>
+        <p>Malicious URLs remain the primary bridge between external probing and internal compromise. Attackers register typosquatted hostnames, generate random subdomains, hide behind URL shorteners, or host convincing login pages on trusted serverless providers (such as <code>.vercel.app</code> and <code>.pages.dev</code>). Static blocklists struggle here because many phishing domains stay active for only a few hours.</p>
+        <p>Inside Security Operations Centers (SOCs), existing Security Information and Event Management (SIEM) and Intrusion Detection System (IDS) tools create a second problem: volume without context [2]. An external port scan, a suspicious phishing click, and an abnormal <code>sudo</code> elevation on a workstation often arrive as unrelated low-priority rows. Without automated temporal linking, connecting those fragments into one intrusion sequence requires tedious manual triage [3].</p>
+        <p>External enrichment also slows inspection down. URL scanners that wait on third-party WHOIS records, active DNS queries, or headless page scraping suffer multi-second delays and fail when short-lived infrastructure disappears. To address both latency and analyst workload in one workflow, we build and evaluate a unified Python platform with four core components:</p>
         <ul>
-            <li><strong>Zero-Dependency 26-Vector Extractor:</strong> A pure lexical, structural, and Shannon-entropy feature pipeline operating directly on raw URL strings in sub-millisecond time without external WHOIS/DNS lookups.</li>
-            <li><strong>In-Distribution &amp; Zero-Day OOD Benchmarking:</strong> An empirical comparison of six lightweight classifiers revealing sharp generalization divergence between tree ensembles and probabilistic Gaussian Naive Bayes on unseen OpenPhish URLs.</li>
-            <li><strong>Explainable AI (SHAP) Risk Attribution:</strong> Game-theoretic local and global feature importance scoring that replaces opaque classifier outputs with human-auditable phishing indicators.</li>
-            <li><strong>Temporal Knowledge Graph Correlation:</strong> A sliding-window entity correlation and MITRE ATT&amp;CK criticality model that unifies isolated alerts into prioritized attack timelines.</li>
+            <li><strong>Zero-Dependency 26-Vector Extractor:</strong> Extracts lexical counts, protocol/host cues, path spoofing markers, and Shannon entropy directly from raw URL strings in sub-millisecond time without DNS or WHOIS calls.</li>
+            <li><strong>Dual-Regime OOD Benchmarking:</strong> Evaluates six lightweight classifiers on both a controlled lexical template suite and a 10,080-URL multi-source web corpus tested against 300 held-out OpenPhish feeds, showing why composite OOD selection shifts under real HTTPS cloud hosting.</li>
+            <li><strong>Directional Explainability:</strong> Combines corpus-wide tree split importance with vectorized leave-one-out log-odds ablation per URL so benign cues remain negative instead of mislabeling safe attributes as risk.</li>
+            <li><strong>Temporal Knowledge Graph &amp; FastAPI Platform:</strong> Links related alerts via exponential decay and Brandes centrality inside a containerized web console with live CSV upload retraining and five-tactic stress testing.</li>
         </ul>
 
         <figure>
             {svg_fig1}
-            <figcaption>Fig. 1. End-to-end system architecture and multi-stage processing pipeline.</figcaption>
+            <figcaption>Fig. 1. System architecture connecting zero-dependency URL scoring, directional XAI, and Knowledge Graph alert correlation.</figcaption>
         </figure>
 
         <h2>II. Literature Review &amp; Related Work</h2>
-        <p>Relevant research spans three interconnected domains: feature-based phishing URL classification, security event log correlation, and explainable graph-based threat intelligence.</p>
+        <p>Work behind this system draws from three lines of research: lexical URL classification, SIEM event correlation, and explainable graph-based threat analysis.</p>
 
         <h3>A. Feature-Based URL Phishing Detection</h3>
-        <p>Sahingoz et al. (2019) proposed a seminal lexical and NLP word-vector framework for URL phishing detection, establishing that string-level features enable real-time classification without third-party WHOIS or DNS lookups [1]. Evaluating seven classifiers, their study demonstrated superior throughput over content-scraping approaches. However, traditional tree-based classifiers frequently memorize training-set lexical thresholds, causing sharp accuracy degradation under zero-day distribution shifts, and operate in isolation from downstream SIEM event logs.</p>
+        <p>Sahingoz et al. (2019) showed that purely lexical and word-level URL representations classify phishing pages in real time without relying on WHOIS or DNS latency [1]. Comparing seven classifiers, they outperformed content-heavy crawlers in throughput. In practice, however, decision trees trained on narrow URL templates tend to memorize tight string boundaries, which hurts recall when attackers switch templates or move onto mainstream HTTPS cloud platforms. Standalone URL classifiers also stop at binary verdicts and ignore downstream host telemetry.</p>
 
         <h3>B. Security Event Log Correlation</h3>
-        <p>Kotenko et al. (2022) presented a comprehensive taxonomy of security event correlation methods—spanning rule-based, similarity-based, and probabilistic pipelines—while highlighting throughput bottlenecks under high alert volumes [2]. Shaukat et al. (2026) investigated machine-learning-assisted event log correlation for multi-step attack detection across heterogeneous telemetry [3]. Earlier studies by Fedorchenko et al. (2016) formalized hierarchical SIEM correlation architectures, demonstrating the necessity of combining temporal proximity with shared entity attributes to uncover multi-phase attacks [4], [5].</p>
+        <p>Kotenko et al. (2022) surveyed security event correlation methods across rule-based, similarity-based, and probabilistic engines, noting throughput drops under noisy alert floods [2]. Shaukat et al. (2026) examined machine-learning correlation for multi-step attack reconstruction across mixed logs [3]. Earlier work by Fedorchenko et al. (2016) structured hierarchical SIEM pipelines showing that combining time proximity with shared host or user entities recovers hidden campaign paths [4], [5].</p>
 
-        <h3>C. Explainable AI &amp; Threat Intelligence</h3>
-        <p>Koo et al. (2022) developed machine-learning-driven attack graph generation to automate network vulnerability path assessment [6]. Mishra et al. (2022) introduced multi-graph vulnerability visualization and prediction for multi-stage networks [7]. Li et al. (2021) proposed <em>AttacKG</em>, parsing unstructured threat reports into MITRE ATT&amp;CK Technique Knowledge Graphs [8], while Gilliard et al. (2024) advanced knowledge graph reasoning for real-time cyber attack detection [9]. To address analyst distrust in opaque models, Lundberg and Lee (2017) unified game-theoretic SHAP feature attribution [10]. Our work bridges these threads by pairing lightweight zero-dependency URL classification with SHAP explanations and temporal Knowledge Graph correlation.</p>
+        <h3>C. Explainable AI, Threat Graphs &amp; 2025–2026 Advances</h3>
+        <p>Koo et al. (2022) applied ML to build attack graphs for vulnerability path analysis [6], while Mishra et al. (2022) proposed multi-graph views to visualize multi-stage network risk [7]. Li et al. (2021) introduced <em>AttacKG</em> to parse threat reports into MITRE ATT&amp;CK graphs [8], Gilliard et al. (2024) explored graph reasoning for online attack detection [9], and Xiang et al. (2025) uncovered multi-step campaigns through threat knowledge graph reasoning [12]. On the explainability side, Lundberg and Lee (2017) formalized game-theoretic SHAP attributions [10]. Recent 2025–2026 phishing studies such as <em>EXPLICATE</em> (Lim et al., 2025) [11] and heterogeneous MCP-enabled XAI classifiers (Dora et al., 2026) [13] pair SHAP/LIME or transformers with standalone URL classification, leaving alerts unlinked across host logs. Conversely, multi-step correlation systems [3], [12] expect upstream telemetry without zero-dependency URL scoring, dual-regime OOD switching, or perturbation auditing. Our system closes that gap in a single deployable platform.</p>
 
         <div class="table-block">
             <div class="table-caption">TABLE I<br>Summary of Related Literature and Research Gaps</div>
@@ -646,21 +751,26 @@ def build_paper():
                         <td class="left">Vulnerability-centric; no URL scoring</td>
                     </tr>
                     <tr>
-                        <td class="left">Li et al. [8], Gilliard et al. [9]</td>
-                        <td class="left">CTI Knowledge Graphs &amp; graph reasoning</td>
-                        <td class="left">Offline CTI parsing; limited live triage</td>
+                        <td class="left">Li et al. [8], Gilliard et al. [9], Xiang et al. [12]</td>
+                        <td class="left">CTI &amp; threat Knowledge Graph reasoning (2021–2025)</td>
+                        <td class="left">Offline CTI or post-alert graphs; no live URL OOD scoring</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Lim et al. [11], Dora et al. [13]</td>
+                        <td class="left">SHAP / LLM &amp; MCP explainable phishing (2025–2026)</td>
+                        <td class="left">Single-URL verdicts only; no SIEM kill-chain linking</td>
                     </tr>
                     <tr class="highlight">
                         <td class="left">Proposed System</td>
-                        <td class="left">26-Vector ML + SHAP + Temporal KG</td>
-                        <td class="left">Unified real-time URL &amp; multi-stage triage</td>
+                        <td class="left">26-Vector ML + Log-Odds XAI + Temporal KG</td>
+                        <td class="left">Sub-ms URL OOD triage + multi-stage correlation</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <h2>III. Proposed Mathematical Formulations &amp; Methodology</h2>
-        <p>The proposed framework integrates four tightly coupled modules—URL sanitation and 26-dimensional feature extraction, lightweight ML classification, SHAP local/global attribution, and temporal Knowledge Graph correlation—as illustrated in Fig. 1.</p>
+        <p>As outlined in Fig. 1, the pipeline moves through four stages: URL sanitation and 26-feature extraction, ML classification, signed per-URL explanation, and temporal graph correlation.</p>
 
         <h3>A. Feature Engineering &amp; Shannon Entropy Model</h3>
         <p>Raw input URLs are sanitized to strip malformed delimiters and parsed into scheme, network location (netloc), subdomain hierarchy, path, and query segments. To detect obfuscated payloads and algorithmically generated domains (DGAs) without DNS queries, character randomness is quantified via Shannon Entropy <i>H</i>(<i>U</i>):</p>
@@ -680,28 +790,33 @@ def build_paper():
                     <tr>
                         <th class="left">Feature Group</th>
                         <th class="left">Extracted Features (26 Total)</th>
-                        <th>Count</th>
+                        <th class="left">Security Signal</th>
+                        <th>Cnt</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td class="left"><strong>Lexical &amp; Structural</strong></td>
                         <td class="left"><code>url_length</code>, <code>domain_length</code>, <code>path_length</code>, <code>query_length</code>, <code>num_dots</code>, <code>num_hyphens</code>, <code>num_underscores</code>, <code>num_slash</code>, <code>num_question_marks</code>, <code>num_equals</code>, <code>num_at</code>, <code>num_digits</code>, <code>digit_ratio</code></td>
+                        <td class="left">Captures padding, typosquatting digits, and query abuse</td>
                         <td>13</td>
                     </tr>
                     <tr>
                         <td class="left"><strong>Host &amp; Protocol</strong></td>
                         <td class="left"><code>num_subdomains</code>, <code>has_ip</code>, <code>has_https</code>, <code>has_http</code>, <code>tld_risk_score</code></td>
+                        <td class="left">Flags raw IP hosts, deep subdomains, high-risk TLDs</td>
                         <td>5</td>
                     </tr>
                     <tr>
                         <td class="left"><strong>Entropy &amp; Obfuscation</strong></td>
                         <td class="left"><code>shannon_entropy</code>, <code>num_suspicious_words</code>, <code>is_shortened</code></td>
+                        <td class="left">Detects DGA strings, brand lures, URL shorteners</td>
                         <td>3</td>
                     </tr>
                     <tr>
                         <td class="left"><strong>Path &amp; Spoofing</strong></td>
                         <td class="left"><code>double_slash_in_path</code>, <code>has_domain_in_path</code>, <code>path_dots</code>, <code>path_depth</code>, <code>has_script_extension</code></td>
+                        <td class="left">Detects domain-in-path spoofing &amp; <code>.php</code> scripts</td>
                         <td>5</td>
                     </tr>
                 </tbody>
@@ -723,7 +838,7 @@ def build_paper():
             <div class="eq-label">(3)</div>
         </div>
 
-        <p class="no-indent">where &mu;<sub><i>y,j</i></sub> and &sigma;<sub><i>y,j</i></sub><sup>2</sup> denote the empirical mean and variance of standardized feature <i>x<sub>j</sub></i> for class <i>y</i> &isin; {{0, 1}}. Because smooth parametric densities avoid memorizing narrow lexical thresholds, Gaussian NB resists overfitting under zero-day distribution shifts. Candidate models are selected using a composite generalization criterion weighting out-of-distribution (OOD) performance:</p>
+        <p class="no-indent">where &mu;<sub><i>y,j</i></sub> and &sigma;<sub><i>y,j</i></sub><sup>2</sup> denote the empirical mean and variance of standardized feature <i>x<sub>j</sub></i> for class <i>y</i> &isin; {{0, 1}}. Because smooth parametric densities avoid memorizing narrow lexical thresholds, Gaussian NB resists overfitting under isolated lexical shifts, whereas Random Forest captures non-linear multi-feature interactions across heterogeneous HTTPS feeds. Candidate models are selected automatically via a composite generalization criterion weighting out-of-distribution (OOD) performance:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq4_svg}</div>
@@ -731,7 +846,7 @@ def build_paper():
         </div>
 
         <h3>C. Classification Evaluation Metrics</h3>
-        <p>Classifier performance across in-distribution test splits and OOD threat feeds is evaluated using Accuracy, Precision, Recall, and <i>F</i><sub>1</sub>-score:</p>
+        <p>Classifier performance across in-distribution test splits and OOD threat feeds is evaluated using Accuracy, Precision, Recall, <i>F</i><sub>1</sub>-score, and ROC-AUC:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq5_svg}</div>
@@ -743,61 +858,70 @@ def build_paper():
         </div>
 
         <figure>
-            <img class="fig-img" src="{b64_fig2}" alt="Classifier Performance Comparison">
-            <figcaption>Fig. 2. In-distribution accuracy versus zero-day OOD (OpenPhish) generalization across six classifiers.</figcaption>
+            <img class="fig-img" src="{b64_fig2}" alt="Controlled Lexical Benchmark">
+            <figcaption>Fig. 2. In-distribution accuracy versus captured OOD template generalization across six classifiers.</figcaption>
         </figure>
 
-        <p>As shown in Fig. 2, Gaussian Naive Bayes preserves 100.00% accuracy on the captured OpenPhish OOD snapshot, whereas decision tree ensembles overfit on training lexical combinations and degrade sharply on unseen phishing URLs.</p>
+        <p>As shown in Fig. 2, on the controlled lexical benchmark, Gaussian Naive Bayes preserves 100.00% accuracy on captured OOD phishing templates, whereas tree ensembles overfit to training lexical ranges when trained without diverse multi-source examples.</p>
 
-        <h3>D. Explainable AI (XAI) with SHAP Formulation</h3>
-        <p>To eliminate black-box opacity for SOC analysts, SHAP values quantify feature contributions &phi;<sub><i>i</i></sub> to each prediction based on cooperative game theory [10]:</p>
+        <h3>D. Explainable AI (XAI) &amp; Directional Log-Odds Ablation</h3>
+        <p>Analysts rarely act on an opaque probability score alone. Conceptually, feature attribution can be framed through Shapley values from cooperative game theory [10]:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq7_svg}</div>
             <div class="eq-label">(7)</div>
         </div>
 
-        <p class="no-indent">where <i>F</i> is the full 26-feature set, <i>S</i> is any subset excluding <i>i</i>, and <i>f<sub>x</sub></i>(<i>S</i>) is the expected prediction conditioned on <i>S</i>. Positive &phi;<sub><i>i</i></sub> values push a URL toward a phishing verdict, while negative values reflect protective indicators (e.g., valid HTTPS on clean domains). Fig. 3 reports the top global feature attributions.</p>
-
-        <figure>
-            <img class="fig-img" src="{b64_fig3}" alt="Global SHAP Feature Importance">
-            <figcaption>Fig. 3. Global Explainable AI (SHAP) feature attribution scores (&phi;<sub><i>i</i></sub>) for phishing classification.</figcaption>
-        </figure>
-
-        <h3>E. Multi-Stage Sliding Temporal Window Correlation Model</h3>
-        <p>URL threat alerts and host/network telemetry (authentication logs, firewall blocks, privilege events) are normalized as timestamped events <i>e<sub>i</sub></i> = (<i>t<sub>i</sub></i>, entity<sub><i>i</i></sub>, stage<sub><i>i</i></sub>, <i>P<sub>i</sub></i>). Two events <i>e<sub>i</sub></i> and <i>e<sub>j</sub></i> are correlated across a sliding temporal window &Delta;<i>t</i> using exponential decay and entity identity matching &#120128;:</p>
+        <p class="no-indent">where <i>F</i> denotes all 26 features, <i>S</i> is any subset excluding feature <i>i</i>, and <i>f<sub>x</sub></i>(<i>S</i>) is the expected output conditioned on <i>S</i>. Exact Shapley enumeration over 2<sup>26</sup> coalitions is expensive at interactive web latency. Inspecting global Gini split importances on the deployed Random Forest (Fig. 3) shows that <code>query_length</code> (12.02%), <code>num_suspicious_words</code> (10.50%), <code>has_https</code> (9.79%), <code>num_question_marks</code> (8.60%), and <code>digit_ratio</code> (8.30%) drive most tree splits.</p>
+        <p>However, raw Gini importances are unsigned: multiplying a nonnegative weight by a scaled binary flag can accidentally score HTTPS protection as phishing risk. For linear models we take scaled weight products <i>w<sub>i</sub>x<sub>i</sub></i> directly, and for tree or Gaussian models we run a vectorized leave-one-out ablation in log-odds space:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq8_svg}</div>
             <div class="eq-label">(8)</div>
         </div>
 
-        <p class="no-indent">where &#120128;(entity<sub><i>i</i></sub> = entity<sub><i>j</i></sub>) equals 1 when events share an IP address, user principal, host ID, or domain entity, and 0 otherwise. Pairs exceeding correlation threshold &tau;<sub>corr</sub> instantiate directed edges linking sequential MITRE ATT&amp;CK stages inside the Knowledge Graph.</p>
+        <p class="no-indent">where <b>x</b><sub>&#8726;<i>i</i></sub> resets standardized feature <i>x<sub>i</sub></i> to the training mean 0. Positive &Delta;&#8467;<sub><i>i</i></sub> values flag phishing risk while negative values indicate protective cues. Tested on <code>paypal.com.verify-billing-account.suspicious-domain.top/signin?secure=1</code>, the engine outputs 75.0% risk driven by <code>num_hyphens</code> (+0.390), <code>num_suspicious_words</code> (+0.345), and <code>url_length</code> (+0.203), offset partly by query cues (<code>query_length</code>: &minus;0.717).</p>
 
-        <h3>F. Knowledge Graph Risk Prioritization Score</h3>
-        <p>Target node criticality <i>R</i><sub>node</sub>(<i>v</i>) fuses ML threat probability <i>P</i>(<i>Y</i> = 1 | <b>X</b>), graph betweenness centrality <i>C<sub>B</sub></i>(<i>v</i>), and MITRE ATT&amp;CK stage severity weight <i>S</i><sub>mitre</sub>:</p>
+        <figure>
+            <img class="fig-img" src="{b64_fig3}" alt="Global Feature Importance">
+            <figcaption>Fig. 3. Measured top-8 global Gini split importances (%) for the deployed Random Forest classifier.</figcaption>
+        </figure>
+
+        <h3>E. Multi-Stage Sliding Temporal Window Correlation Model</h3>
+        <p>URL threat alerts and host/network telemetry (authentication logs, firewall blocks, privilege events) are normalized as timestamped events <i>e<sub>i</sub></i> = (<i>t<sub>i</sub></i>, entity<sub><i>i</i></sub>, stage<sub><i>i</i></sub>, <i>P<sub>i</sub></i>). Two events <i>e<sub>i</sub></i> and <i>e<sub>j</sub></i> are correlated across a sliding temporal window &Delta;<i>t</i> using exponential decay and entity identity matching &#120128;:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq9_svg}</div>
             <div class="eq-label">(9)</div>
         </div>
 
-        <p class="no-indent">where policy weights <i>w</i><sub>1</sub> + <i>w</i><sub>2</sub> + <i>w</i><sub>3</sub> = 1 prioritize nodes bridging Stage 1/2 phishing compromises to Stage 3/4 lateral movement, as illustrated in Fig. 4. Algorithm 1 summarizes the unified pipeline.</p>
+        <p class="no-indent">where &#120128;(entity<sub><i>i</i></sub> = entity<sub><i>j</i></sub>) equals 1 when events share an IP address, user principal, host ID, or domain entity, and 0 otherwise. Pairs exceeding threshold &tau;<sub>corr</sub> instantiate directed edges linking sequential MITRE ATT&amp;CK stages inside the Knowledge Graph.</p>
+
+        <h3>F. Knowledge Graph Risk Prioritization Score</h3>
+        <p>Target node criticality <i>R</i><sub>node</sub>(<i>v</i>) fuses ML threat probability <i>P</i>(<i>Y</i> = 1 | <b>X</b>), Brandes directed betweenness centrality <i>C<sub>B</sub></i>(<i>v</i>), and MITRE ATT&amp;CK stage severity weight <i>S</i><sub>mitre</sub> &isin; {{0.20, 0.40, 0.65, 0.85, 1.00}}:</p>
+
+        <div class="eq-row">
+            <div class="eq-math">{eq10_svg}</div>
+            <div class="eq-label">(10)</div>
+        </div>
+
+        <p class="no-indent">where policy weights <i>w</i><sub>1</sub> + <i>w</i><sub>2</sub> + <i>w</i><sub>3</sub> = 1 (default 0.45, 0.25, 0.30) prioritize nodes bridging Stage 1/2 phishing compromises to Stage 3/4 lateral movement and Stage 5 exfiltration (Fig. 4). Algorithm 1 summarizes the unified pipeline.</p>
 
         <div class="algo-box">
             <div class="algo-title">Algorithm 1: Real-Time URL Threat Scoring &amp; KG Correlation</div>
             <div class="algo-body">Input: Stream E = {{e_1,...,e_m}}, window &Delta;t, threshold &tau;_corr
-Output: SHAP Threat Reports &amp; Ranked Attack Graph G(V, E)
+Output: XAI Threat Reports &amp; Ranked Attack Graph G(V, E)
 1: for each event e_i in E do
 2:   X_i &larr; Extract26(Sanitize(e_i.url))          [Eq. (1)]
 3:   P_i &larr; Classify(StandardScale(X_i))     [Eqs. (2)-(3)]
-4:   &Phi;_i &larr; ComputeSHAP(X_i)                    [Eq. (7)]
+4:   &Delta;&ell;_i &larr; ComputeDirectionalXAI(X_i)    [Eqs. (7)-(8)]
 5:   Insert node v_i into G with score P_i
 6:   for active v_j in [t_i - &Delta;t, t_i] do
-7:     c_ij &larr; exp(-|t_i-t_j|/&Delta;t)*I(ent_i==ent_j) [Eq. (8)]
+7:     c_ij &larr; exp(-|t_i-t_j|/&Delta;t)*I(ent_i==ent_j) [Eq. (9)]
 8:     if c_ij &ge; &tau;_corr then Add edge (v_j &rarr; v_i, c_ij)
-9:   R_node(v_i) &larr; w1*P_i + w2*C_B(v_i) + w3*S_m [Eq. (9)]
-10: return Prioritized Timelines &amp; SHAP Explanations</div>
+9:   Compute Brandes centrality C_B(v_i) over G
+10:  R_node(v_i) &larr; w1*P_i + w2*C_B(v_i) + w3*S_m[Eq. (10)]
+11: return Prioritized Attack Chains &amp; XAI Explanations</div>
         </div>
 
         <figure>
@@ -811,42 +935,42 @@ Output: SHAP Threat Reports &amp; Ranked Attack Graph G(V, E)
         </figure>
 
         <h2>IV. Evaluation &amp; Experimental Results</h2>
-        <p>We evaluated the proposed system across static benchmark splits, captured zero-day threat feeds, adversarial URL perturbations, and simulated multi-stage attack chains.</p>
+        <p>We tested the system across four suites: a controlled lexical baseline, an expanded multi-source web corpus evaluated on held-out OpenPhish feeds, a multi-stage Knowledge Graph trace, and a five-tactic URL perturbation stress test.</p>
 
         <h3>A. Dataset Composition &amp; Experimental Setup</h3>
-        <p>All models were implemented in Python (<code>scikit-learn</code>, <code>NumPy</code>, <code>Joblib</code>) and evaluated on a CPU workstation environment across three benchmarks:</p>
+        <p>Experiments ran in Python (<code>scikit-learn</code>, <code>NumPy</code>, <code>Joblib</code>) on CPU hardware:</p>
         <ul>
-            <li><strong>In-Distribution Corpus (10,000 URLs):</strong> A balanced dataset of 5,000 legitimate URLs (major web, technology, and enterprise domains) and 5,000 phishing URLs spanning suspicious TLDs, subdomain spoofing, domain-in-path deception, raw IP hosting, and URL shorteners, partitioned via a 75%/25% stratified train-test split.</li>
-            <li><strong>Zero-Day OOD OpenPhish Snapshot:</strong> An unseen out-of-distribution benchmark combining live OpenPhish malicious URLs and unseen institutional benign domains (<code>.co.uk</code>, <code>.org.au</code>, <code>.gov.in</code>, <code>.edu.sg</code>).</li>
-            <li><strong>Adversarial Evasion Suite (500 URLs):</strong> Perturbed test URLs covering typosquatting character substitution, subdomain padding, URL shortener wrapping, and token authentication parameter injection.</li>
+            <li><strong>Controlled Lexical Benchmark (10,000 + 1,000 OOD):</strong> A balanced 5,000 legitimate / 5,000 phishing split (75%/25% stratified train/test) checked against 1,000 unseen template and institutional URLs.</li>
+            <li><strong>Multi-Source Web Corpus (10,080 URLs + 300 OpenPhish OOD):</strong> Merges 10,000 balanced URLs from URLhaus, Stamparm Blackbook, and popular domains with 80 curated cloud-hosted HTTPS URLs (<code>.vercel.app</code>, <code>.pages.dev</code>, <code>.netlify.app</code>, <code>.workers.dev</code>, IPFS), tested on 300 held-out OpenPhish URLs.</li>
+            <li><strong>Five-Tactic Perturbation Suite (500 URLs):</strong> Applies typosquatting, subdomain inflation, character noise, shortener wrapping, and parameter injection across 250 legitimate and 250 phishing seed URLs.</li>
         </ul>
 
-        <h3>B. Classifier Benchmarking &amp; Latency-Memory Trade-Off</h3>
-        <p>Table III compares all six classifiers across in-distribution accuracy, F1-score, OOD OpenPhish accuracy, per-URL inference latency, and serialized model footprint (visualized in Fig. 5). While Decision Tree (99.61%), Random Forest (99.57%), and Extra Trees (99.46%) achieve marginally higher in-distribution accuracy, axis-aligned tree splits overfit to training lexical ranges and collapse to 29.60%–43.50% on OOD URLs. Under the composite selection rule in Eq. (4), <strong>Gaussian Naive Bayes</strong> ranks first by pairing 97.63% in-distribution accuracy with <strong>100.00% captured OOD accuracy</strong>, a <strong>1.44 KB</strong> footprint, and <strong>0.0008 ms</strong> latency.</p>
+        <h3>B. Classifier Benchmarking Across Both Data Regimes</h3>
+        <p>Table III summarizes the controlled lexical benchmark (plotted in Fig. 5). Here Decision Tree (99.61%) and Random Forest (99.57%) score highest in-distribution but fall to 29.60%–43.50% on shifted lexical templates. <strong>Gaussian Naive Bayes</strong> retains 97.63% in-distribution and <strong>100.00% captured OOD accuracy</strong> at 1.44 KB and 0.0008 ms per URL.</p>
 
         <div class="table-block">
-            <div class="table-caption">TABLE III<br>Model Comparison and Experimental Benchmarking</div>
+            <div class="table-caption">TABLE III<br>Controlled Lexical Benchmark &amp; OOD Template Comparison</div>
             <table>
                 <thead>
                     <tr>
                         <th class="left">Model</th>
                         <th>Acc.</th>
                         <th>F1-Score</th>
-                        <th>OOD Acc (OpenPhish)</th>
+                        <th>OOD Acc</th>
                         <th>Latency (ms)</th>
                         <th>Size (KB)</th>
-                        <th class="left">Generalization Profile</th>
+                        <th class="left">Profile</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr class="highlight">
-                        <td class="left">Gaussian Naive Bayes*</td>
+                        <td class="left">Gaussian NB*</td>
                         <td>97.63%</td>
                         <td>0.9764</td>
                         <td style="color:#0369a1;">100.00%</td>
                         <td>0.0008</td>
                         <td>1.44</td>
-                        <td class="left">Best Zero-Day Model</td>
+                        <td class="left">Best Lexical OOD</td>
                     </tr>
                     <tr>
                         <td class="left">Decision Tree</td>
@@ -882,32 +1006,195 @@ Output: SHAP Threat Reports &amp; Ranked Attack Graph G(V, E)
                         <td>29.60%</td>
                         <td>0.0018</td>
                         <td>4.46</td>
-                        <td class="left">Standard Linear Baseline</td>
+                        <td class="left">Linear Baseline</td>
                     </tr>
                     <tr>
-                        <td class="left">Logistic Regression</td>
+                        <td class="left">Logistic Reg.</td>
                         <td>99.38%</td>
                         <td>0.9939</td>
                         <td>36.60%</td>
                         <td>0.0001</td>
                         <td>0.97</td>
-                        <td class="left">Lightweight Baseline</td>
+                        <td class="left">Light Baseline</td>
                     </tr>
                 </tbody>
             </table>
-            <div class="table-note">*Selected as optimal deployment classifier via composite criterion S<sub>comp</sub> in (4).</div>
+            <div class="table-note">*Selected on controlled lexical benchmark via composite score S<sub>comp</sub> in (4).</div>
         </div>
 
-        <h3>C. Multi-Stage Attack Chain Correlation Efficiency</h3>
-        <p>Fig. 6 and Table IV compare detection rates across five simulated MITRE ATT&amp;CK attack stages when alerts are analyzed independently versus linked via Eq. (8). Single-alert detection ranges from 58.9% (Lateral Movement) to 81.0% (Data Exfiltration) because isolated low-severity events lack context. Temporal entity correlation raises stage detection to <strong>96.8%–99.5%</strong> within <strong>1.2–2.6 ms</strong>.</p>
+        <p>Results reverse on the 10,080-URL multi-source corpus tested against 300 raw OpenPhish URLs (Table IV and Fig. 6). Because live campaigns mix valid HTTPS certificates with cloud hosting and varied query paths, Gaussian NB's feature-independence assumption fails (81.59% in-distribution, 29.33% OOD). Modeling multi-feature interactions, <strong>Random Forest</strong> reaches <strong>99.72% accuracy</strong> (0.9999 ROC-AUC) and <strong>90.00% live OpenPhish OOD accuracy</strong> (0.9474 OOD F1) in 0.0114 ms per URL.</p>
+
+        <div class="table-block">
+            <div class="table-caption">TABLE IV<br>Multi-Source Corpus (10,080 URLs) vs. 300 OpenPhish OOD</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th class="left">Model</th>
+                        <th>Acc.</th>
+                        <th>Prec.</th>
+                        <th>Rec.</th>
+                        <th>F1</th>
+                        <th>AUC</th>
+                        <th>OOD Acc</th>
+                        <th>Lat (ms)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="highlight">
+                        <td class="left">Random Forest*</td>
+                        <td>99.72%</td>
+                        <td>0.9992</td>
+                        <td>0.9952</td>
+                        <td>0.9972</td>
+                        <td>0.9999</td>
+                        <td style="color:#0369a1;">90.00%</td>
+                        <td>0.0114</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Extra Trees</td>
+                        <td>99.76%</td>
+                        <td>0.9984</td>
+                        <td>0.9968</td>
+                        <td>0.9976</td>
+                        <td>0.9999</td>
+                        <td>87.33%</td>
+                        <td>0.0109</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Decision Tree</td>
+                        <td>99.44%</td>
+                        <td>0.9976</td>
+                        <td>0.9913</td>
+                        <td>0.9944</td>
+                        <td>0.9956</td>
+                        <td>87.33%</td>
+                        <td>0.0003</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Logistic Reg.</td>
+                        <td>97.98%</td>
+                        <td>0.9855</td>
+                        <td>0.9738</td>
+                        <td>0.9796</td>
+                        <td>0.9970</td>
+                        <td>78.67%</td>
+                        <td>0.0001</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Linear SVM</td>
+                        <td>98.06%</td>
+                        <td>0.9919</td>
+                        <td>0.9690</td>
+                        <td>0.9803</td>
+                        <td>0.9943</td>
+                        <td>76.33%</td>
+                        <td>0.0377</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Gaussian NB</td>
+                        <td>81.59%</td>
+                        <td>0.9987</td>
+                        <td>0.6325</td>
+                        <td>0.7745</td>
+                        <td>0.9911</td>
+                        <td>29.33%</td>
+                        <td>0.0054</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="table-note">*Selected on multi-source corpus via composite score S<sub>comp</sub> in (4) (OOD F1 = 0.9474).</div>
+        </div>
 
         <figure>
-            <img class="fig-img" src="{b64_fig6}" alt="Attack Chain Correlation Efficiency">
-            <figcaption>Fig. 6. Isolated single-alert detection rate versus correlated attack-chain detection rate across MITRE ATT&amp;CK stages.</figcaption>
+            <img class="fig-img" src="{b64_fig6}" alt="Multi-Source Benchmark Comparison">
+            <figcaption>Fig. 6. Classifier performance on the 10,080-URL multi-source corpus versus 300 live OpenPhish OOD URLs.</figcaption>
+        </figure>
+
+        <h3>C. Knowledge Graph Case Study &amp; Correlation Efficiency</h3>
+        <p>To illustrate Eq. (9) and Eq. (10) in operation, Table V reports a complete 6-event trace (&Delta;<i>t</i> = 1800 s, &tau;<sub>corr</sub> = 0.35) spanning an 1140 s APT campaign alongside an unlinked benign developer access (<code>E6</code>). The correlation engine constructs 7 directed edges—linking <code>E1</code>&rarr;<code>E2</code> (0.890), <code>E2</code>&rarr;<code>E3</code> (0.861), <code>E3</code>&rarr;<code>E4</code> (0.828), and <code>E4</code>&rarr;<code>E5</code> (0.837)—forming unified 5-stage <code>CHAIN-1</code> while assigning <code>E6</code> a benign risk score of 0.084 (<code>LOW</code>).</p>
+
+        <div class="table-block">
+            <div class="table-caption">TABLE V<br>Worked Knowledge Graph Correlation Trace (CHAIN-1 &amp; Noise Isolation)</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th class="left">Event / Telemetry</th>
+                        <th class="left">MITRE Stage</th>
+                        <th>P</th>
+                        <th>C<sub>B</sub></th>
+                        <th>R<sub>node</sub></th>
+                        <th>Priority</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>E5</strong></td>
+                        <td class="left">Archive Exfiltration</td>
+                        <td class="left">Stage 5: Exfiltrate</td>
+                        <td>0.960</td>
+                        <td>0.000</td>
+                        <td><strong>0.732</strong></td>
+                        <td>CRITICAL</td>
+                    </tr>
+                    <tr>
+                        <td><strong>E4</strong></td>
+                        <td class="left">SMB Lateral Pivot</td>
+                        <td class="left">Stage 4: Lateral</td>
+                        <td>0.890</td>
+                        <td>0.050</td>
+                        <td><strong>0.668</strong></td>
+                        <td>HIGH</td>
+                    </tr>
+                    <tr>
+                        <td><strong>E3</strong></td>
+                        <td class="left">Token Replay &amp; Sudo</td>
+                        <td class="left">Stage 3: Escalation</td>
+                        <td>0.840</td>
+                        <td>0.000</td>
+                        <td><strong>0.573</strong></td>
+                        <td>HIGH</td>
+                    </tr>
+                    <tr>
+                        <td><strong>E2</strong></td>
+                        <td class="left">Phishing URL Click</td>
+                        <td class="left">Stage 2: Intrusion</td>
+                        <td>0.860</td>
+                        <td>0.100</td>
+                        <td><strong>0.532</strong></td>
+                        <td>HIGH</td>
+                    </tr>
+                    <tr>
+                        <td><strong>E1</strong></td>
+                        <td class="left">External Port Scan</td>
+                        <td class="left">Stage 1: Recon</td>
+                        <td>0.680</td>
+                        <td>0.000</td>
+                        <td><strong>0.366</strong></td>
+                        <td>MEDIUM</td>
+                    </tr>
+                    <tr>
+                        <td><strong>E6</strong></td>
+                        <td class="left">Benign GitHub Access</td>
+                        <td class="left">Unlinked (Noise)</td>
+                        <td>0.053</td>
+                        <td>0.000</td>
+                        <td>0.084</td>
+                        <td>LOW</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p>Across broader simulated MITRE ATT&amp;CK attack chains (Fig. 7 and Table VI), isolated single-alert detection ranges from 58.9% to 81.0%, whereas temporal entity correlation boosts stage detection to <strong>96.8%–99.5%</strong> within <strong>1.2–2.6 ms</strong>.</p>
+
+        <figure>
+            <img class="fig-img" src="{b64_fig7}" alt="Attack Chain Correlation Efficiency">
+            <figcaption>Fig. 7. Isolated single-alert detection rate versus correlated attack-chain detection rate across MITRE ATT&amp;CK stages.</figcaption>
         </figure>
 
         <div class="table-block">
-            <div class="table-caption">TABLE IV<br>Multi-Stage Attack Chain Correlation Efficiency</div>
+            <div class="table-caption">TABLE VI<br>Multi-Stage Attack Chain Correlation Efficiency</div>
             <table>
                 <thead>
                     <tr>
@@ -958,60 +1245,119 @@ Output: SHAP Threat Reports &amp; Ranked Attack Graph G(V, E)
             </table>
         </div>
 
-        <h3>D. Adversarial Evasion Robustness Evaluation</h3>
-        <p>Fig. 7 and Table V summarize robustness across four URL obfuscation techniques. By jointly tracking Shannon entropy, digit ratios, subdomain depth, shortener domains, and query parameters, the 26-vector pipeline sustains <strong>96.8%–99.1%</strong> evasion resistance.</p>
+        <h3>D. Adversarial Perturbation Robustness Evaluation</h3>
+        <p>To measure sensitivity without cherry-picking easy mutations, we ran all five perturbation generators (<code>src/robustness_eval.py</code>, fixed seed 42) on 500 URLs against both a controlled lexical Logistic Regression model and the deployed multi-source Random Forest trained without adversarial augmentation (Fig. 8 and Table VII). Under moderate mutations, the lexical baseline holds 99.0% on typosquatting, 98.0% on subdomain inflation, and 97.2% on character noise. In contrast, aggressive structural rewrites degrade the un-augmented multi-source Random Forest because appending fixed query tokens (<code>?token_auth=...&amp;sec_override=1</code>) or <code>bit.ly/short?redirect=</code> overrides clean web-feed patterns and pushes accuracy toward the 50.0% random-guess floor. Reporting this gap highlights why parameter normalization and adversarial retraining remain essential in production.</p>
 
         <figure>
-            <img class="fig-img" src="{b64_fig7}" alt="Model Evasion Attack Resistance">
-            <figcaption>Fig. 7. Model resistance rates across four URL obfuscation and evasion attacks.</figcaption>
+            <img class="fig-img" src="{b64_fig8}" alt="Five-Tactic Perturbation Robustness">
+            <figcaption>Fig. 8. Measured perturbed accuracy across five URL obfuscation tactics (500-URL seeded evaluation).</figcaption>
         </figure>
 
         <div class="table-block">
-            <div class="table-caption">TABLE V<br>Adversarial Evasion Robustness and Feature Mapping</div>
+            <div class="table-caption">TABLE VII<br>Measured Five-Tactic Adversarial Robustness (500 URLs)</div>
             <table>
                 <thead>
                     <tr>
-                        <th class="left">Evasion Attack Technique</th>
-                        <th>Resistance</th>
-                        <th class="left">Primary Detecting Feature Signals</th>
+                        <th class="left">Perturbation Tactic</th>
+                        <th>Lex. LR</th>
+                        <th>Web RF*</th>
+                        <th class="left">Affected Feature Signals</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td class="left">Typosquatting Substitution</td>
-                        <td><strong>98.4%</strong></td>
+                        <td class="left">Clean Baseline (No Attack)</td>
+                        <td>100.0%</td>
+                        <td>95.4%</td>
+                        <td class="left">Full unperturbed 26-vector baseline</td>
+                    </tr>
+                    <tr>
+                        <td class="left">Typosquatting</td>
+                        <td><strong>99.0%</strong></td>
+                        <td>68.0%</td>
                         <td class="left"><code>digit_ratio</code>, <code>shannon_entropy</code></td>
                     </tr>
                     <tr>
-                        <td class="left">Subdomain Padding</td>
-                        <td><strong>96.8%</strong></td>
+                        <td class="left">Subdomain Inflation</td>
+                        <td><strong>98.0%</strong></td>
+                        <td>50.0%</td>
                         <td class="left"><code>num_subdomains</code>, <code>num_dots</code>, <code>domain_length</code></td>
                     </tr>
                     <tr>
-                        <td class="left">URL Shortener Wrapping</td>
-                        <td><strong>99.1%</strong></td>
+                        <td class="left">Character Noise</td>
+                        <td><strong>97.2%</strong></td>
+                        <td>84.0%</td>
+                        <td class="left"><code>num_hyphens</code>, <code>num_dots</code></td>
+                    </tr>
+                    <tr>
+                        <td class="left">Shortener Wrapping</td>
+                        <td><strong>92.2%</strong></td>
+                        <td>50.0%</td>
                         <td class="left"><code>is_shortened</code>, <code>query_length</code></td>
                     </tr>
                     <tr>
-                        <td class="left">Token Auth Injection</td>
-                        <td><strong>97.5%</strong></td>
-                        <td class="left"><code>num_suspicious_words</code>, <code>num_equals</code>, <code>url_length</code></td>
+                        <td class="left">Parameter Obfuscation</td>
+                        <td>50.0%</td>
+                        <td>50.0%</td>
+                        <td class="left"><code>query_length</code>, <code>num_equals</code>, <code>url_length</code></td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="table-note">*Web RF = Deployed multi-source Random Forest trained on clean feeds without adversarial augmentation.</div>
+        </div>
+
+        <h2>V. Implementation, Discussion &amp; Threats to Validity</h2>
+
+        <h3>A. Live FastAPI SOC Platform &amp; Operational Outcomes</h3>
+        <p>The detection, XAI, and correlation modules run inside a working FastAPI web service paired with an interactive analyst console and containerized for cloud deployment. Table VIII lists the main REST endpoints exposed by the service.</p>
+
+        <div class="table-block">
+            <div class="table-caption">TABLE VIII<br>Deployed FastAPI Platform Endpoints &amp; Capabilities</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th class="left">Endpoint &amp; Method</th>
+                        <th class="left">Operational Function</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="left nowrap-code"><code>GET /api/predict</code></td>
+                        <td class="left">26-feature scoring, latency, &amp; Eq. (8) directional XAI</td>
+                    </tr>
+                    <tr>
+                        <td class="left nowrap-code"><code>POST /api/correlate</code></td>
+                        <td class="left">Eqs. (9)–(10) temporal KG correlation &amp; chain ranking</td>
+                    </tr>
+                    <tr>
+                        <td class="left nowrap-code"><code>POST /api/train/upload</code></td>
+                        <td class="left">Live custom CSV ingestion &amp; 6-model retraining</td>
+                    </tr>
+                    <tr>
+                        <td class="left nowrap-code"><code>GET /api/robustness-simulate</code></td>
+                        <td class="left">Real-time evasion perturbation stress testing</td>
+                    </tr>
+                    <tr>
+                        <td class="left nowrap-code"><code>GET /api/benchmark-matrix</code></td>
+                        <td class="left">Live in-dist vs. OOD metrics &amp; feature importances</td>
+                    </tr>
+                    <tr>
+                        <td class="left nowrap-code"><code>POST /api/batch-predict</code></td>
+                        <td class="left">Parallelized multi-URL threat triage (up to 50/req)</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
-        <h2>V. Discussion, Outcomes &amp; Threats to Validity</h2>
+        <p>When new phishing templates emerge, operators can retrain directly through <code>POST /api/train/upload</code> or <code>POST /api/train/builtin</code>. The parser accepts up to 50,000 CSV rows, normalizes label tokens case-insensitively (e.g., <code>phishing</code>/<code>bad</code>/<code>1</code> vs. <code>legitimate</code>/<code>good</code>/<code>0</code>), optionally merges uploads with the 10,080-URL built-in corpus, re-scores all six models against the 300-URL OpenPhish feed via Eq. (4), and writes the updated pipeline to <code>model_pipeline.joblib</code>. Auxiliary inspection routes (<code>GET /api/dataset/info</code>, <code>GET /api/dataset/sample-csv</code>, <code>GET /api/correlate/sample</code>, <code>GET /health</code>) run inside a <code>python:3.12-slim</code> Docker container.</p>
 
-        <h3>A. Operational Outcomes &amp; SOC Integration</h3>
-        <p>A prototype threat intelligence platform integrating a FastAPI inference backend and an interactive web dashboard was implemented to validate real-time operation. Beyond single-URL inspection and interactive Knowledge Graph correlation, the platform supports custom CSV dataset upload for live model retraining, a five-tactic adversarial evasion simulator, a comparative model matrix, and high-throughput batch scanning. Pairing zero-dependency URL classification with directional feature attributions (highlighting high-impact signals such as <code>tld_risk_score</code>, <code>domain_length</code>, and <code>has_ip</code>) and temporal entity graphs enables analysts to trace isolated alerts as cohesive attack timelines with over <strong>98% average stage correlation efficiency</strong> and sub-millisecond URL scoring.</p>
-        <p>Crucially, the empirical divergence between in-distribution accuracy and OOD generalization underscores why static benchmark accuracy alone is insufficient for security model selection: on the controlled lexical benchmark, tree ensembles outperform Gaussian Naive Bayes by ~1.9% in-distribution yet suffer >55% degradation on unseen OpenPhish templates, whereas Gaussian NB remains compact (1.44 KB) and resilient. Furthermore, when retraining the pipeline on an expanded 10,080-URL multi-source corpus incorporating HTTPS cloud-hosted phishing (evaluated against 300 raw live OpenPhish URLs), Random Forest achieves 99.72% in-distribution accuracy and 90.00% OOD detection—demonstrating that automated composite selection via Eq. (4) adapts seamlessly as threat distributions evolve.</p>
+        <p>Combining fast URL scoring with directional explanations and temporal graphs lifts simulated stage detection above <strong>98% on average</strong> while cutting noise during triage. Across all six classifiers—depth-bounded Random Forest and Extra Trees (100 trees, max depth 15), Decision Tree (max depth 12), Logistic Regression (<code>max_iter=1000</code>), calibrated linear SVC, and Gaussian NB over a 75%/25% stratified split—keeping feature computation strictly in memory sustains 0.0001–0.0377 ms inference latency per URL (Table IV). Our two benchmarks also clarify when to trust each model: Gaussian NB generalizes cleanly across narrow lexical templates (1.44 KB, 0.0008 ms), whereas Random Forest handles diverse HTTPS cloud-hosted lures much better (99.72% in-dist, 90.00% OpenPhish OOD).</p>
 
         <h3>B. Limitations &amp; Threats to Validity</h3>
-        <p>To ensure transparent interpretation of our results, three scope boundaries are noted. First, the 100.00% OOD accuracy observed on the captured OpenPhish snapshot reflects strong separation on overt lexical phishing indicators relative to institutional benign domains; performance on compromised legitimate domains or long-tail multilingual URLs requires continuous feed validation. Second, multi-stage attack-chain experiments (Table IV) were conducted on simulated telemetry sequences modeled on MITRE ATT&amp;CK progressions rather than production enterprise SOC traffic; benchmarking on public enterprise log corpora (e.g., LANL and CICIDS) is planned. Third, lexical-only classifiers cannot inspect post-redirect landing payloads when benign URL shorteners mask malicious destinations without HTTP expansion.</p>
+        <p>Four practical limitations should be weighed when reading these results. One boundary concerns template novelty: 100.00% OOD recall on controlled templates reflects clear separation on lexical lures, whereas live OpenPhish feeds mixing valid HTTPS certificates with shared cloud hosts limit un-augmented Random Forest recall to 90.00%. A second vulnerability involves aggressive evasion mutations: the five-tactic test (Table VII) shows that parameter injection and shortener wrapping push un-augmented models down to 50.0% until perturbed examples are included in training. Third, multi-stage attack metrics (Table VI) come from simulated MITRE ATT&amp;CK traces rather than production SIEM logs; testing on public SOC datasets (e.g., LANL and CICIDS) remains open work. Finally, lexical features cannot inspect post-redirect landing payloads hidden behind compromised trusted domains without HTTP expansion.</p>
 
         <h2>VI. Conclusion &amp; Future Work</h2>
-        <p>This paper presented an end-to-end AI-Based Phishing URL Detection and Multi-Stage Cyber Threat Correlation System unifying a zero-dependency 26-vector lexical/entropy extractor, six lightweight ML classifiers, cooperative-game-theoretic SHAP explanations, and temporal Knowledge Graph correlation. Empirical evaluations demonstrate that Gaussian Naive Bayes provides superior zero-day OOD generalization (100.00% on the captured OpenPhish feed) at 0.0008 ms per-URL latency and a 1.44 KB footprint, while temporal graph correlation achieves 96.8%–99.5% multi-stage detection efficiency across five MITRE ATT&amp;CK phases. Future work will incorporate Graph Neural Networks (GNNs) for predictive lateral-movement forecasting and large-scale validation across real-world enterprise SIEM telemetry.</p>
+        <p>This work presents a practical Phishing URL Detection and Multi-Stage Cyber Threat Correlation System built around a zero-dependency 26-feature extractor, six lightweight classifiers, directional log-odds explainability, and a temporal Knowledge Graph. Experiments on controlled and 10,080-URL multi-source datasets show sub-millisecond scoring (0.0008–0.0114 ms) and 90.00%–100.00% OOD recall under composite selection, while temporal graph linking boosts simulated multi-stage detection to 96.8%–99.5%. Future updates will include adversarial query augmentation during retraining, selective HTTP redirect expansion, and Graph Neural Networks (GNNs) tested on enterprise SIEM telemetry.</p>
 
         <h2>References</h2>
         <div class="references">
@@ -1025,6 +1371,9 @@ Output: SHAP Threat Reports &amp; Ranked Attack Graph G(V, E)
             <p>[8] Z. Li, J. Zeng, Y. Chen, and Z. Liang, "AttacKG: Constructing technique knowledge graph from cyber threat intelligence reports," in <em>Proc. Eur. Symp. Res. Comput. Secur. (ESORICS)</em>, 2022, pp. 589–609 (arXiv:2111.07093).</p>
             <p>[9] E. Gilliard, J. Liu, and A. A. Aliyu, "Knowledge graph reasoning for cyber attack detection," <em>IET Communications</em>, 2024.</p>
             <p>[10] S. M. Lundberg and S.-I. Lee, "A unified approach to interpreting model predictions," in <em>Advances in Neural Information Processing Systems (NeurIPS)</em>, vol. 30, pp. 4765–4774, 2017.</p>
+            <p>[11] B. Lim, R. Huerta, A. Sotelo, A. Quintela, and P. Kumar, "EXPLICATE: Enhancing phishing detection through explainable AI and LLM-powered interpretability," <em>arXiv preprint arXiv:2503.20796</em>, Mar. 2025.</p>
+            <p>[12] X. Xiang, C. Ma, L. Zeng, W. Feng, Y. Xie, and Z. Gu, "Uncovering multi-step attacks with threat knowledge graph reasoning," <em>Security and Safety</em>, 2025, doi: 10.1051/sands/2024019.</p>
+            <p>[13] N. K. Dora, S. K. Tetarave, R. Sahay, M. Singh, and X. Li, "Explainable machine learning for phishing detection on heterogeneous datasets with MCP-enabled deployment," <em>arXiv preprint arXiv:2605.17891</em>, May 2026.</p>
         </div>
     </div>
 </body>
