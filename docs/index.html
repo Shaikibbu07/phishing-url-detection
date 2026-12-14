@@ -1,124 +1,184 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CYBERGUARD // AI — Phishing URL &amp; Multi-Stage Threat Correlation</title>
+    <title>CyberGuard SOC — URL Threat Intelligence &amp; Attack Correlation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-void: #050711;
-            --bg-panel: rgba(11, 16, 33, 0.86);
-            --bg-inset: #070b18;
-            --border-subtle: rgba(56, 189, 248, 0.16);
-            --border-bright: rgba(0, 240, 255, 0.42);
-            --cyan: #00f0ff;
-            --cyan-soft: rgba(0, 240, 255, 0.14);
-            --magenta: #ff2a85;
-            --magenta-soft: rgba(255, 42, 133, 0.15);
-            --emerald: #00ffa3;
-            --emerald-soft: rgba(0, 255, 163, 0.14);
-            --violet: #a855f7;
-            --violet-soft: rgba(168, 85, 247, 0.15);
-            --amber: #ffb800;
-            --amber-soft: rgba(255, 184, 0, 0.15);
-            --text-primary: #eef2ff;
+        :root, [data-theme="dark"] {
+            --bg-void: #090d16;
+            --bg-panel: #111827;
+            --bg-elevated: #161f30;
+            --bg-inset: #0b111d;
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --border-strong: rgba(148, 163, 184, 0.24);
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --accent-soft: rgba(59, 130, 246, 0.12);
+            --cyan: #38bdf8;
+            --cyan-soft: rgba(56, 189, 248, 0.12);
+            --danger: #ef4444;
+            --danger-text: #f87171;
+            --danger-soft: rgba(239, 68, 68, 0.12);
+            --emerald: #10b981;
+            --emerald-text: #34d399;
+            --emerald-soft: rgba(16, 185, 129, 0.12);
+            --violet: #818cf8;
+            --violet-soft: rgba(129, 140, 248, 0.12);
+            --amber: #f59e0b;
+            --amber-text: #fbbf24;
+            --amber-soft: rgba(245, 158, 11, 0.12);
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
             --text-muted: #94a3b8;
             --text-dim: #64748b;
+            --nav-bg: rgba(9, 13, 22, 0.92);
+            --kg-dot: rgba(148, 163, 184, 0.16);
+            --kg-edge-label-bg: #0b111d;
+            --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.28);
             --mono: "JetBrains Mono", "SF Mono", "Fira Code", Menlo, Consolas, monospace;
-            --sans: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        [data-theme="light"] {
+            --bg-void: #f1f5f9;
+            --bg-panel: #ffffff;
+            --bg-elevated: #f8fafc;
+            --bg-inset: #f8fafc;
+            --border-subtle: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: rgba(37, 99, 235, 0.08);
+            --cyan: #0284c7;
+            --cyan-soft: rgba(2, 132, 199, 0.08);
+            --danger: #dc2626;
+            --danger-text: #b91c1c;
+            --danger-soft: rgba(220, 38, 38, 0.09);
+            --emerald: #059669;
+            --emerald-text: #047857;
+            --emerald-soft: rgba(5, 150, 105, 0.09);
+            --violet: #4f46e5;
+            --violet-soft: rgba(79, 70, 229, 0.09);
+            --amber: #d97706;
+            --amber-text: #b45309;
+            --amber-soft: rgba(217, 119, 6, 0.10);
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #475569;
+            --text-dim: #64748b;
+            --nav-bg: rgba(255, 255, 255, 0.94);
+            --kg-dot: rgba(15, 23, 42, 0.12);
+            --kg-edge-label-bg: #ffffff;
+            --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 6px 18px rgba(15, 23, 42, 0.04);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             background-color: var(--bg-void);
-            background-image:
-                radial-gradient(circle at 12% 8%, rgba(0, 240, 255, 0.09) 0%, transparent 36%),
-                radial-gradient(circle at 88% 14%, rgba(168, 85, 247, 0.10) 0%, transparent 38%),
-                radial-gradient(circle at 50% 95%, rgba(255, 42, 133, 0.07) 0%, transparent 40%),
-                linear-gradient(rgba(0, 240, 255, 0.025) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 240, 255, 0.025) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 100% 100%, 38px 38px, 38px 38px;
             color: var(--text-primary);
             font-family: var(--sans);
             min-height: 100vh;
             padding-bottom: 56px;
             -webkit-font-smoothing: antialiased;
+            transition: background-color 0.2s ease, color 0.2s ease;
         }
 
-        /* Top Command Bar */
+        /* Enterprise Command Bar */
         .navbar {
             position: sticky;
             top: 0;
             z-index: 40;
-            background: rgba(5, 7, 17, 0.88);
-            backdrop-filter: blur(14px);
+            background: var(--nav-bg);
+            backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border-subtle);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-            padding: 12px 28px;
+            padding: 10px 24px;
         }
         .nav-inner {
-            max-width: 1240px;
+            max-width: 1280px;
             margin: 0 auto;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
             flex-wrap: wrap;
         }
         .brand {
             display: flex;
             align-items: center;
-            gap: 13px;
+            gap: 12px;
         }
         .brand-emblem {
-            width: 42px;
-            height: 42px;
-            border-radius: 11px;
-            background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.24));
-            border: 1px solid var(--border-bright);
-            box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #1d4ed8, #0f172a);
+            border: 1px solid rgba(59, 130, 246, 0.45);
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
+        }
+        .brand-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
         .brand-title {
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: 1.4px;
-            background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 55%, var(--violet) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: var(--text-primary);
+        }
+        .env-pill {
+            font-family: var(--mono);
+            font-size: 9.5px;
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            border: 1px solid rgba(59, 130, 246, 0.25);
         }
         .brand-meta {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             margin-top: 2px;
             font-family: var(--mono);
             font-size: 10px;
-            letter-spacing: 0.7px;
-            color: var(--emerald);
+            letter-spacing: 0.4px;
+            color: var(--text-muted);
         }
         .pulse-dot {
             width: 7px;
             height: 7px;
             border-radius: 50%;
             background: var(--emerald);
-            box-shadow: 0 0 8px var(--emerald);
-            animation: pulseGlow 2s infinite;
+            box-shadow: 0 0 0 3px var(--emerald-soft);
+            animation: pulseGlow 2.4s infinite;
         }
         @keyframes pulseGlow {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.55; transform: scale(0.82); }
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
         }
 
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
         .nav-tabs {
             display: flex;
-            gap: 5px;
-            background: rgba(7, 11, 24, 0.9);
-            padding: 5px;
-            border-radius: 12px;
+            gap: 3px;
+            background: var(--bg-inset);
+            padding: 4px;
+            border-radius: 10px;
             border: 1px solid var(--border-subtle);
             flex-wrap: wrap;
         }
@@ -126,49 +186,61 @@
             background: transparent;
             color: var(--text-muted);
             border: 1px solid transparent;
-            padding: 8px 14px;
-            font-size: 12.5px;
+            padding: 7px 12px;
+            font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            border-radius: 8px;
-            transition: all 0.18s ease;
-            letter-spacing: 0.2px;
+            border-radius: 7px;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
         .tab-btn:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            background: var(--bg-elevated);
         }
         .tab-btn.active {
-            background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(168, 85, 247, 0.24));
-            color: var(--cyan);
-            border-color: var(--border-bright);
-            box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
+            background: var(--accent);
+            color: #ffffff;
+            border-color: var(--accent);
+            box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
+        }
+        .theme-btn {
+            background: var(--bg-inset);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            padding: 7px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+        .theme-btn:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
         }
 
         .container {
-            max-width: 1240px;
+            max-width: 1280px;
             margin: 0 auto;
-            padding: 24px 24px 0 24px;
+            padding: 22px 24px 0 24px;
         }
 
-        /* Cyber-Funk Glass Cards */
+        /* Enterprise Surface Cards */
         .card {
             position: relative;
             background: var(--bg-panel);
-            backdrop-filter: blur(12px);
             border: 1px solid var(--border-subtle);
-            border-radius: 16px;
-            padding: 22px 24px;
-            margin-bottom: 20px;
-            box-shadow: 0 14px 38px rgba(0, 0, 0, 0.42);
-            overflow: hidden;
-        }
-        .card::before {
-            content: "";
-            position: absolute;
-            top: 0; left: 20px; right: 20px;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.55), rgba(168, 85, 247, 0.55), transparent);
+            border-radius: 12px;
+            padding: 20px 22px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-card);
         }
         .card-header {
             display: flex;
@@ -179,36 +251,38 @@
             margin-bottom: 16px;
         }
         .card-title {
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 700;
-            color: #ffffff;
-            letter-spacing: 0.3px;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 8px;
         }
         .card-sub {
             font-size: 12.5px;
             color: var(--text-muted);
-            margin-top: 4px;
+            margin-top: 3px;
             line-height: 1.45;
         }
         .tag-chip {
             font-family: var(--mono);
             font-size: 10.5px;
+            font-weight: 600;
             padding: 4px 10px;
-            border-radius: 999px;
-            background: var(--cyan-soft);
-            color: var(--cyan);
-            border: 1px solid rgba(0, 240, 255, 0.3);
-            letter-spacing: 0.4px;
+            border-radius: 6px;
+            background: var(--bg-inset);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
         }
 
-        /* Inputs & Buttons */
+        /* Inputs & Action Controls */
         .input-group {
             display: flex;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             flex-wrap: wrap;
             align-items: center;
         }
@@ -216,49 +290,42 @@
             flex: 1;
             min-width: 220px;
             background: var(--bg-inset);
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            border-radius: 11px;
-            padding: 12px 15px;
-            color: #f8fafc;
+            border: 1px solid var(--border-strong);
+            border-radius: 9px;
+            padding: 10px 14px;
+            color: var(--text-primary);
             font-family: var(--mono);
-            font-size: 13px;
-            transition: border-color 0.2s, box-shadow 0.2s;
+            font-size: 12.5px;
+            transition: border-color 0.15s, box-shadow 0.15s;
         }
         .url-input:focus, textarea.cyber-area:focus, select.url-input:focus {
             outline: none;
-            border-color: var(--cyan);
-            box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.14);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
         }
         .btn-primary {
-            background: linear-gradient(135deg, var(--cyan) 0%, #3b82f6 55%, var(--violet) 100%);
-            color: #030712;
-            font-weight: 800;
-            border: none;
-            padding: 12px 22px;
-            border-radius: 11px;
-            cursor: pointer;
-            font-size: 13px;
-            letter-spacing: 0.35px;
-            box-shadow: 0 6px 20px rgba(0, 240, 255, 0.22);
-            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s;
-        }
-        .btn-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 8px 26px rgba(0, 240, 255, 0.34);
-        }
-        .btn-amber {
-            background: linear-gradient(135deg, #ffb800, #f97316);
-            box-shadow: 0 6px 20px rgba(255, 184, 0, 0.22);
-        }
-        .btn-emerald {
-            background: linear-gradient(135deg, var(--emerald), #06b6d4);
-            box-shadow: 0 6px 20px rgba(0, 255, 163, 0.20);
-        }
-        .btn-violet {
-            background: linear-gradient(135deg, var(--violet), var(--magenta));
+            background: var(--accent);
             color: #ffffff;
-            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.25);
+            font-weight: 600;
+            border: 1px solid transparent;
+            padding: 10px 18px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 12.5px;
+            letter-spacing: 0.2px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background-color 0.15s ease, transform 0.1s ease;
         }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .btn-primary:active { transform: translateY(1px); }
+        .btn-amber { background: #d97706; }
+        .btn-amber:hover { background: #b45309; }
+        .btn-emerald { background: #059669; }
+        .btn-emerald:hover { background: #047857; }
+        .btn-violet { background: #4f46e5; }
+        .btn-violet:hover { background: #4338ca; }
 
         .sample-btns {
             display: flex;
@@ -268,14 +335,14 @@
             font-size: 12px;
         }
         .sample-btn {
-            background: rgba(15, 23, 42, 0.9);
-            color: #cbd5e1;
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            padding: 7px 12px;
-            border-radius: 8px;
+            background: var(--bg-inset);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 11px;
+            border-radius: 7px;
             cursor: pointer;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 11.5px;
+            font-weight: 500;
             transition: all 0.15s;
             text-decoration: none;
             display: inline-flex;
@@ -283,42 +350,80 @@
             gap: 6px;
         }
         .sample-btn:hover {
-            border-color: var(--cyan);
-            color: var(--cyan);
-            background: rgba(0, 240, 255, 0.08);
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+            background: var(--bg-elevated);
         }
+        .dot-indicator {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* URL Parsed Metadata Strip */
+        .parsed-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: var(--bg-inset);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            align-items: center;
+        }
+        .parsed-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding-right: 12px;
+            border-right: 1px solid var(--border-subtle);
+        }
+        .parsed-item:last-child { border-right: none; padding-right: 0; }
+        .parsed-key { color: var(--text-dim); text-transform: uppercase; font-size: 10px; font-weight: 700; }
+        .parsed-val { color: var(--text-primary); font-weight: 600; }
 
         /* KPI Telemetry Grid */
         .grid-4 {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 20px;
+            gap: 14px;
+            margin-bottom: 18px;
         }
         .stat-box {
             background: var(--bg-inset);
             border: 1px solid var(--border-subtle);
-            border-radius: 14px;
-            padding: 16px 18px;
+            border-left: 3px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 14px 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            position: relative;
         }
+        .stat-box.accent-blue { border-left-color: var(--accent); }
+        .stat-box.accent-cyan { border-left-color: var(--cyan); }
+        .stat-box.accent-emerald { border-left-color: var(--emerald); }
+        .stat-box.accent-amber { border-left-color: var(--amber); }
+        .stat-box.accent-danger { border-left-color: var(--danger); }
+
         .stat-label {
             font-family: var(--mono);
             font-size: 10px;
             font-weight: 700;
             color: var(--text-muted);
             text-transform: uppercase;
-            letter-spacing: 0.9px;
-            margin-bottom: 10px;
+            letter-spacing: 0.7px;
+            margin-bottom: 8px;
         }
         .stat-val {
             font-family: var(--mono);
-            font-size: 26px;
-            font-weight: 800;
-            color: var(--cyan);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
             font-variant-numeric: tabular-nums;
         }
 
@@ -329,72 +434,80 @@
         }
         .progress-bg {
             width: 100%;
-            background: rgba(30, 41, 59, 0.8);
-            height: 6px;
+            background: var(--border-subtle);
+            height: 5px;
             border-radius: 999px;
             overflow: hidden;
             margin-top: 10px;
         }
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, var(--emerald), var(--amber), var(--magenta));
+            background: linear-gradient(90deg, var(--emerald), var(--amber), var(--danger));
             width: 0%;
-            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Badges */
+        /* Severity Badges */
         .badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 7px 13px;
-            border-radius: 9px;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 7px;
             font-weight: 700;
-            font-size: 12.5px;
-            letter-spacing: 0.4px;
+            font-size: 12px;
+            letter-spacing: 0.3px;
         }
         .badge-phishing {
-            background: var(--magenta-soft);
-            color: #ff6aa8;
-            border: 1px solid rgba(255, 42, 133, 0.48);
-            box-shadow: 0 0 18px rgba(255, 42, 133, 0.16);
+            background: var(--danger-soft);
+            color: var(--danger-text);
+            border: 1px solid rgba(239, 68, 68, 0.38);
         }
         .badge-legit {
             background: var(--emerald-soft);
-            color: var(--emerald);
-            border: 1px solid rgba(0, 255, 163, 0.45);
-            box-shadow: 0 0 18px rgba(0, 255, 163, 0.14);
+            color: var(--emerald-text);
+            border: 1px solid rgba(16, 185, 129, 0.38);
         }
-        .badge-crit { background: var(--magenta-soft); color: #ff6aa8; border: 1px solid rgba(255, 42, 133, 0.5); padding: 3px 9px; font-size: 10.5px; border-radius: 6px; font-weight: 700; font-family: var(--mono); }
-        .badge-high { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(255, 184, 0, 0.5); padding: 3px 9px; font-size: 10.5px; border-radius: 6px; font-weight: 700; font-family: var(--mono); }
-        .badge-low { background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(0, 255, 163, 0.42); padding: 3px 9px; font-size: 10.5px; border-radius: 6px; font-weight: 700; font-family: var(--mono); }
+        .badge-crit { background: var(--danger-soft); color: var(--danger-text); border: 1px solid rgba(239, 68, 68, 0.35); padding: 3px 8px; font-size: 10.5px; border-radius: 5px; font-weight: 700; font-family: var(--mono); }
+        .badge-high { background: var(--amber-soft); color: var(--amber-text); border: 1px solid rgba(245, 158, 11, 0.35); padding: 3px 8px; font-size: 10.5px; border-radius: 5px; font-weight: 700; font-family: var(--mono); }
+        .badge-low { background: var(--emerald-soft); color: var(--emerald-text); border: 1px solid rgba(16, 185, 129, 0.35); padding: 3px 8px; font-size: 10.5px; border-radius: 5px; font-weight: 700; font-family: var(--mono); }
 
         .grid-2 {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 20px;
+            gap: 18px;
+        }
+        .section-subhead {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 0.2px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
         /* XAI Bars */
         .factor-item {
             background: var(--bg-inset);
-            border: 1px solid rgba(148, 163, 184, 0.14);
-            padding: 11px 13px;
-            border-radius: 10px;
-            margin-bottom: 9px;
+            border: 1px solid var(--border-subtle);
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
         }
         .factor-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            font-size: 12.5px;
+            font-size: 12px;
         }
         .factor-bar-track {
             height: 4px;
-            background: rgba(30, 41, 59, 0.75);
+            background: var(--border-subtle);
             border-radius: 999px;
-            margin-top: 8px;
+            margin-top: 7px;
             overflow: hidden;
         }
         .factor-bar-fill {
@@ -402,23 +515,23 @@
             border-radius: 999px;
         }
         .factor-score {
-            background: var(--magenta-soft);
-            color: #ff6aa8;
-            border: 1px solid rgba(255, 42, 133, 0.35);
-            padding: 3px 8px;
-            border-radius: 6px;
+            background: var(--danger-soft);
+            color: var(--danger-text);
+            border: 1px solid rgba(239, 68, 68, 0.28);
+            padding: 2px 7px;
+            border-radius: 5px;
             font-family: var(--mono);
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
         }
         .factor-safe {
             background: var(--emerald-soft);
-            color: var(--emerald);
-            border: 1px solid rgba(0, 255, 163, 0.35);
-            padding: 3px 8px;
-            border-radius: 6px;
+            color: var(--emerald-text);
+            border: 1px solid rgba(16, 185, 129, 0.28);
+            padding: 2px 7px;
+            border-radius: 5px;
             font-family: var(--mono);
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 700;
         }
 
@@ -426,24 +539,25 @@
         .feature-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            gap: 7px;
             font-family: var(--mono);
-            font-size: 11.5px;
+            font-size: 11px;
             max-height: 315px;
             overflow-y: auto;
             padding-right: 4px;
         }
         .feature-cell {
             background: var(--bg-inset);
-            border: 1px solid rgba(148, 163, 184, 0.14);
-            padding: 8px 10px;
-            border-radius: 8px;
+            border: 1px solid var(--border-subtle);
+            padding: 7px 10px;
+            border-radius: 7px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .feature-cell.active-flag {
-            border-color: rgba(0, 240, 255, 0.35);
+            border-color: rgba(59, 130, 246, 0.42);
+            background: var(--accent-soft);
         }
 
         /* Tables */
@@ -458,30 +572,34 @@
         th {
             background: var(--bg-inset);
             color: var(--text-muted);
-            padding: 11px 12px;
+            padding: 10px 12px;
             border-bottom: 1px solid var(--border-subtle);
             font-size: 10.5px;
             text-transform: uppercase;
-            letter-spacing: 0.7px;
+            letter-spacing: 0.6px;
         }
         td {
-            padding: 11px 12px;
-            border-bottom: 1px solid rgba(30, 41, 59, 0.7);
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-subtle);
             vertical-align: middle;
+            color: var(--text-secondary);
         }
         tr:hover td {
-            background: rgba(0, 240, 255, 0.03);
+            background: var(--bg-elevated);
         }
         tr.best-row td {
-            background: rgba(0, 240, 255, 0.08);
+            background: var(--accent-soft);
+            color: var(--text-primary);
             font-weight: 700;
         }
 
         /* Knowledge Graph Canvas & Inspector */
         .kg-canvas-wrap {
-            background: radial-gradient(circle at 50% 35%, rgba(0, 240, 255, 0.05), rgba(5, 7, 17, 0.96));
+            background-color: var(--bg-inset);
+            background-image: radial-gradient(var(--kg-dot) 1px, transparent 1px);
+            background-size: 18px 18px;
             border: 1px solid var(--border-subtle);
-            border-radius: 14px;
+            border-radius: 10px;
             padding: 12px;
             overflow-x: auto;
         }
@@ -489,13 +607,13 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: var(--violet-soft);
-            border: 1px solid rgba(168, 85, 247, 0.45);
-            color: #e9d5ff;
-            padding: 6px 13px;
-            border-radius: 999px;
+            background: var(--accent-soft);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: var(--text-primary);
+            padding: 5px 12px;
+            border-radius: 7px;
             font-family: var(--mono);
-            font-size: 11.5px;
+            font-size: 11px;
             margin-right: 8px;
             margin-bottom: 10px;
         }
@@ -503,8 +621,8 @@
             margin-top: 12px;
             background: var(--bg-inset);
             border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 12px 15px;
+            border-radius: 8px;
+            padding: 12px 14px;
             font-size: 12.5px;
             display: flex;
             justify-content: space-between;
@@ -516,15 +634,15 @@
         /* Upload Dropzone */
         .dropzone {
             background: var(--bg-inset);
-            border: 1.5px dashed rgba(0, 240, 255, 0.35);
-            border-radius: 12px;
-            padding: 18px;
+            border: 1.5px dashed var(--border-strong);
+            border-radius: 10px;
+            padding: 16px;
             margin-bottom: 14px;
             transition: border-color 0.2s, background 0.2s;
         }
         .dropzone:hover {
-            border-color: var(--cyan);
-            background: rgba(0, 240, 255, 0.04);
+            border-color: var(--accent);
+            background: var(--accent-soft);
         }
 
         .hidden { display: none !important; }
@@ -535,27 +653,54 @@
         <div class="nav-inner">
             <div class="brand">
                 <div class="brand-emblem">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="#00f0ff" stroke-width="1.8" fill="rgba(0,240,255,0.14)"/>
-                        <path d="M9 12.2L11 14.2L15.2 9.8" stroke="#00ffa3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="#60a5fa" stroke-width="1.9" fill="rgba(59,130,246,0.18)"/>
+                        <path d="M9 12.2L11 14.2L15.2 9.8" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </div>
                 <div>
-                    <div class="brand-title">CYBERGUARD // AI</div>
+                    <div class="brand-title-row">
+                        <span class="brand-title">CyberGuard SOC</span>
+                        <span class="env-pill">v3.1</span>
+                    </div>
                     <div class="brand-meta">
                         <span class="pulse-dot"></span>
-                        <span id="navModelStatus">SOC ENGINE ONLINE · 26-D VECTOR + KG</span>
+                        <span id="navModelStatus">ENGINE ONLINE · 26-D VECTOR + KG</span>
                     </div>
                 </div>
             </div>
 
-            <div class="nav-tabs">
-                <button type="button" onclick="switchTab('single')" id="tab-single" class="tab-btn active">Single Inspector</button>
-                <button type="button" onclick="switchTab('kg')" id="tab-kg" class="tab-btn">Knowledge Graph</button>
-                <button type="button" onclick="switchTab('train')" id="tab-train" class="tab-btn">Train &amp; Upload</button>
-                <button type="button" onclick="switchTab('robustness')" id="tab-robustness" class="tab-btn">Attack Simulator</button>
-                <button type="button" onclick="switchTab('benchmark')" id="tab-benchmark" class="tab-btn">Model Matrix</button>
-                <button type="button" onclick="switchTab('batch')" id="tab-batch" class="tab-btn">Batch Scanner</button>
+            <div class="nav-right">
+                <div class="nav-tabs">
+                    <button type="button" onclick="switchTab('single')" id="tab-single" class="tab-btn active">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+                        URL Inspector
+                    </button>
+                    <button type="button" onclick="switchTab('kg')" id="tab-kg" class="tab-btn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M7.5 7.8L10.5 15.3M16.5 7.8L13.5 15.3M8 6h8"/></svg>
+                        Kill-Chain Graph
+                    </button>
+                    <button type="button" onclick="switchTab('train')" id="tab-train" class="tab-btn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        Model Training
+                    </button>
+                    <button type="button" onclick="switchTab('robustness')" id="tab-robustness" class="tab-btn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        Evasion Lab
+                    </button>
+                    <button type="button" onclick="switchTab('benchmark')" id="tab-benchmark" class="tab-btn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                        Benchmarks
+                    </button>
+                    <button type="button" onclick="switchTab('batch')" id="tab-batch" class="tab-btn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                        Batch Triage
+                    </button>
+                </div>
+
+                <button type="button" onclick="toggleTheme()" id="themeToggleBtn" class="theme-btn" title="Switch Light/Dark Theme">
+                    <span id="themeIcon">LIGHT</span>
+                </button>
             </div>
         </div>
     </nav>
@@ -566,10 +711,13 @@
             <div class="card">
                 <div class="card-header">
                     <div>
-                        <div class="card-title">⚡ Real-Time 26-Vector URL Threat Inspector</div>
-                        <div class="card-sub">Zero-dependency lexical, protocol, Shannon-entropy, and XAI attribution in sub-millisecond inference.</div>
+                        <div class="card-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+                            Real-Time 26-Vector URL Threat Inspector
+                        </div>
+                        <div class="card-sub">Zero-dependency lexical, structural, and Shannon-entropy classification with directional log-odds explainability.</div>
                     </div>
-                    <span class="tag-chip">NO WHOIS / NO DNS LATENCY</span>
+                    <span class="tag-chip">NO WHOIS / NO DNS I/O</span>
                 </div>
 
                 <div class="input-group">
@@ -579,35 +727,44 @@
                         onkeydown="if(event.key==='Enter'){ event.preventDefault(); analyzeSingleURL(); }"
                         placeholder="http://paypal.com.verify-account.suspicious-domain.xyz/login"
                         value="http://paypal.com.verify-account.suspicious-domain.xyz/login">
-                    <button type="button" onclick="analyzeSingleURL()" id="singleBtn" class="btn-primary">Scan URL</button>
+                    <button type="button" onclick="analyzeSingleURL()" id="singleBtn" class="btn-primary">Inspect URL</button>
                 </div>
 
                 <div class="sample-btns">
-                    <span style="color: var(--text-muted); font-family: var(--mono); font-size: 11px;">QUICK PROBES:</span>
-                    <button type="button" onclick="setSample('http://paypal.com.verify-account.suspicious-domain.xyz/login')" class="sample-btn" style="color: #ff6aa8;">⚠ Brand Spoof</button>
-                    <button type="button" onclick="setSample('https://icici-kyc-update-alert.vercel.app/login')" class="sample-btn" style="color: var(--amber);">☁ Cloud Phish (.vercel)</button>
-                    <button type="button" onclick="setSample('https://google.com/search?q=cybersecurity')" class="sample-btn" style="color: var(--emerald);">✓ Trusted Domain</button>
-                    <button type="button" onclick="setSample('http://bit.ly/3xYz9aK?redirect=fakebanklogin')" class="sample-btn" style="color: var(--cyan);">🔗 Shortener Redirect</button>
-                    <button type="button" onclick="exportThreatReport('single')" class="sample-btn" style="margin-left:auto;">⬇ Export JSON Report</button>
+                    <span style="color: var(--text-dim); font-family: var(--mono); font-size: 10.5px; font-weight: 700;">TEST VECTORS:</span>
+                    <button type="button" onclick="setSample('http://paypal.com.verify-account.suspicious-domain.xyz/login')" class="sample-btn">
+                        <span class="dot-indicator" style="background: var(--danger);"></span>Brand Spoof
+                    </button>
+                    <button type="button" onclick="setSample('https://icici-kyc-update-alert.vercel.app/login')" class="sample-btn">
+                        <span class="dot-indicator" style="background: var(--amber);"></span>Cloud Phish (.vercel)
+                    </button>
+                    <button type="button" onclick="setSample('https://google.com/search?q=cybersecurity')" class="sample-btn">
+                        <span class="dot-indicator" style="background: var(--emerald);"></span>Trusted Domain
+                    </button>
+                    <button type="button" onclick="setSample('http://bit.ly/3xYz9aK?redirect=fakebanklogin')" class="sample-btn">
+                        <span class="dot-indicator" style="background: var(--cyan);"></span>Shortener Redirect
+                    </button>
+                    <button type="button" onclick="sendInspectedToKg()" class="sample-btn" style="margin-left:auto;">Correlate in Kill-Chain</button>
+                    <button type="button" onclick="exportThreatReport('single')" class="sample-btn">Export JSON</button>
                 </div>
             </div>
 
             <div id="singleResults" class="card">
                 <div class="grid-4">
-                    <div class="stat-box">
+                    <div class="stat-box accent-danger" id="verdictBox">
                         <div class="stat-label">Classification Verdict</div>
                         <div>
-                            <div id="verdictBadge" class="badge badge-phishing">⚠ PHISHING THREAT</div>
+                            <div id="verdictBadge" class="badge badge-phishing">PHISHING THREAT</div>
                             <div id="riskLevelSub" style="font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-top: 8px;">SEVERITY: HIGH RISK</div>
                         </div>
                     </div>
 
-                    <div class="stat-box">
+                    <div class="stat-box accent-blue">
                         <div class="stat-label">Phishing Probability</div>
                         <div class="gauge-row">
-                            <svg width="56" height="56" viewBox="0 0 60 60">
-                                <circle cx="30" cy="30" r="24" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="6"/>
-                                <circle id="riskGaugeCircle" cx="30" cy="30" r="24" fill="none" stroke="#ff2a85" stroke-width="6"
+                            <svg width="54" height="54" viewBox="0 0 60 60">
+                                <circle cx="30" cy="30" r="24" fill="none" stroke="var(--border-strong)" stroke-width="6"/>
+                                <circle id="riskGaugeCircle" cx="30" cy="30" r="24" fill="none" stroke="#ef4444" stroke-width="6"
                                     stroke-linecap="round" stroke-dasharray="150.8" stroke-dashoffset="0" transform="rotate(-90 30 30)"/>
                             </svg>
                             <div>
@@ -617,30 +774,40 @@
                         <div class="progress-bg"><div id="riskBar" class="progress-fill" style="width: 100%;"></div></div>
                     </div>
 
-                    <div class="stat-box">
+                    <div class="stat-box accent-cyan">
                         <div class="stat-label">Inference Latency</div>
-                        <div id="latencyValue" class="stat-val" style="color: var(--violet);">0.12 ms</div>
-                        <div style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); margin-top: 6px;">REAL-TIME STREAM READY</div>
+                        <div id="latencyValue" class="stat-val" style="color: var(--cyan);">0.12 ms</div>
+                        <div style="font-family: var(--mono); font-size: 10px; color: var(--text-dim); margin-top: 6px;">IN-MEMORY EXECUTION</div>
                     </div>
 
-                    <div class="stat-box">
-                        <div class="stat-label">Active ML Engine</div>
-                        <div id="modelInfo" style="font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--emerald); margin-top: 2px;">Random Forest</div>
+                    <div class="stat-box accent-emerald">
+                        <div class="stat-label">Active Classifier</div>
+                        <div id="modelInfo" style="font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--emerald-text); margin-top: 2px;">Random Forest</div>
                         <div id="sanitizedPreview" style="font-family: var(--mono); font-size: 10.5px; color: var(--text-dim); margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Sanitized URL verified</div>
                     </div>
                 </div>
 
+                <div id="urlBreakdownStrip" class="parsed-strip">
+                    <div class="parsed-item"><span class="parsed-key">Scheme</span><span id="metaScheme" class="parsed-val">http</span></div>
+                    <div class="parsed-item"><span class="parsed-key">Length</span><span id="metaLength" class="parsed-val">--</span></div>
+                    <div class="parsed-item"><span class="parsed-key">Subdomains</span><span id="metaSubdomains" class="parsed-val">--</span></div>
+                    <div class="parsed-item"><span class="parsed-key">Entropy H(U)</span><span id="metaEntropy" class="parsed-val">--</span></div>
+                    <div class="parsed-item"><span class="parsed-key">Keywords</span><span id="metaKeywords" class="parsed-val">--</span></div>
+                </div>
+
                 <div class="grid-2">
                     <div>
-                        <div style="font-weight: 700; font-size: 13.5px; margin-bottom: 12px; color: var(--cyan); letter-spacing: 0.3px;">
-                            🧠 Explainable AI (XAI) Feature Attribution
+                        <div class="section-subhead">
+                            <span>Directional XAI Feature Attribution (Log-Odds &Delta;&#8467;)</span>
+                            <span style="font-family: var(--mono); font-size: 10px; color: var(--text-dim);">Eq. (8)</span>
                         </div>
                         <div id="riskFactorsContainer"></div>
                     </div>
 
                     <div>
-                        <div style="font-weight: 700; font-size: 13.5px; margin-bottom: 12px; color: var(--violet); letter-spacing: 0.3px;">
-                            📐 Extracted 26 Feature Metrics (X ∈ ℝ²⁶)
+                        <div class="section-subhead">
+                            <span>Extracted 26-Feature Telemetry Vector</span>
+                            <span style="font-family: var(--mono); font-size: 10px; color: var(--text-dim);">X &isin; &#8477;&#178;&#8310;</span>
                         </div>
                         <div id="featureMetricsGrid" class="feature-grid"></div>
                     </div>
@@ -653,34 +820,37 @@
             <div class="card">
                 <div class="card-header">
                     <div>
-                        <div class="card-title" style="color: var(--cyan);">🕸 Multi-Stage Attack Correlation &amp; Knowledge Graph</div>
-                        <div class="card-sub">Links phishing URL compromises and host/network telemetry using sliding temporal decay (Eq. 8) and node criticality ranking (Eq. 9).</div>
+                        <div class="card-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="5" cy="6" r="3"/><circle cx="19" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M7.5 7.8L10.5 15.3M16.5 7.8L13.5 15.3M8 6h8"/></svg>
+                            Multi-Stage Attack Correlation &amp; Knowledge Graph
+                        </div>
+                        <div class="card-sub">Correlates URL threats and host telemetry via exponential time decay (Eq. 9) and Brandes criticality scoring (Eq. 10).</div>
                     </div>
                     <span class="tag-chip">MITRE ATT&amp;CK 5-STAGE</span>
                 </div>
 
                 <div class="input-group">
-                    <label style="font-family: var(--mono); font-size: 11.5px; color: var(--text-muted);">
-                        WINDOW Δt (s):
-                        <input type="number" id="kgDeltaT" class="url-input" style="width: 105px; flex: none; margin-left: 6px;" value="1800" min="60" max="86400">
+                    <label style="font-family: var(--mono); font-size: 11px; color: var(--text-muted);">
+                        WINDOW &Delta;t (s):
+                        <input type="number" id="kgDeltaT" class="url-input" style="width: 100px; flex: none; margin-left: 6px;" value="1800" min="60" max="86400">
                     </label>
-                    <label style="font-family: var(--mono); font-size: 11.5px; color: var(--text-muted);">
-                        THRESHOLD τ_corr:
-                        <input type="number" id="kgTau" class="url-input" style="width: 90px; flex: none; margin-left: 6px;" value="0.35" min="0.05" max="0.99" step="0.05">
+                    <label style="font-family: var(--mono); font-size: 11px; color: var(--text-muted);">
+                        THRESHOLD &tau;_corr:
+                        <input type="number" id="kgTau" class="url-input" style="width: 85px; flex: none; margin-left: 6px;" value="0.35" min="0.05" max="0.99" step="0.05">
                     </label>
                     <button type="button" onclick="loadSampleCorrelation()" class="btn-primary">Correlate Stream</button>
-                    <button type="button" onclick="resetSampleScenario()" class="sample-btn">↺ Reset 5-Stage APT Scenario</button>
-                    <button type="button" onclick="exportThreatReport('kg')" class="sample-btn">⬇ Export KG Report</button>
+                    <button type="button" onclick="resetSampleScenario()" class="sample-btn">Reset 5-Stage APT Scenario</button>
+                    <button type="button" onclick="exportThreatReport('kg')" class="sample-btn">Export KG Report</button>
                 </div>
 
                 <div style="border-top: 1px solid var(--border-subtle); padding-top: 14px; margin-top: 6px;">
-                    <div style="font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--violet); margin-bottom: 8px; letter-spacing: 0.5px;">
-                        + INJECT LIVE EVENT / PHISHING URL INTO CORRELATION STREAM
+                    <div style="font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; letter-spacing: 0.5px;">
+                        INJECT LIVE EVENT / PHISHING URL INTO CORRELATION STREAM
                     </div>
                     <div class="input-group" style="margin-bottom: 0;">
                         <input type="text" id="kgNewUrl" class="url-input" placeholder="Optional URL (e.g., http://185.220.101.45/payload/drop.php)" value="http://185.220.101.45/payload/drop.php">
-                        <input type="text" id="kgNewEntity" class="url-input" style="flex: 0 0 170px;" placeholder="Entity (IP/Host)" value="db-srv-02">
-                        <select id="kgNewStage" class="url-input" style="flex: 0 0 215px;">
+                        <input type="text" id="kgNewEntity" class="url-input" style="flex: 0 0 165px;" placeholder="Entity (IP/Host)" value="db-srv-02">
+                        <select id="kgNewStage" class="url-input" style="flex: 0 0 210px;">
                             <option value="Stage 1: Reconnaissance">Stage 1: Reconnaissance</option>
                             <option value="Stage 2: Initial Intrusion" selected>Stage 2: Initial Intrusion</option>
                             <option value="Stage 3: Privilege Escalation">Stage 3: Privilege Escalation</option>
@@ -693,21 +863,21 @@
             </div>
 
             <div class="grid-4">
-                <div class="stat-box">
+                <div class="stat-box accent-blue">
                     <div class="stat-label">Ingested Events</div>
                     <div id="kgTotalEvents" class="stat-val">0</div>
                 </div>
-                <div class="stat-box">
+                <div class="stat-box accent-emerald">
                     <div class="stat-label">Correlated Graph Edges</div>
-                    <div id="kgTotalEdges" class="stat-val" style="color: var(--emerald);">0</div>
+                    <div id="kgTotalEdges" class="stat-val" style="color: var(--emerald-text);">0</div>
                 </div>
-                <div class="stat-box">
+                <div class="stat-box accent-amber">
                     <div class="stat-label">Detected Attack Chains</div>
-                    <div id="kgActiveChains" class="stat-val" style="color: var(--amber);">0</div>
+                    <div id="kgActiveChains" class="stat-val" style="color: var(--amber-text);">0</div>
                 </div>
-                <div class="stat-box">
+                <div class="stat-box accent-cyan">
                     <div class="stat-label">Correlation Latency</div>
-                    <div id="kgLatency" class="stat-val" style="color: var(--violet);">0 ms</div>
+                    <div id="kgLatency" class="stat-val" style="color: var(--cyan);">0 ms</div>
                 </div>
             </div>
 
@@ -715,7 +885,7 @@
                 <div class="card-header" style="margin-bottom: 10px;">
                     <div>
                         <div class="card-title">Interactive Attack Knowledge Graph</div>
-                        <div id="kgScenarioMeta" class="card-sub">Click any graph node to inspect its event telemetry, URL score, and entity connections.</div>
+                        <div id="kgScenarioMeta" class="card-sub">Select any graph node to inspect event telemetry, URL score, and entity edges.</div>
                     </div>
                 </div>
                 <div id="kgChainsBar"></div>
@@ -728,7 +898,7 @@
             </div>
 
             <div class="card">
-                <div class="card-title" style="margin-bottom: 12px;">Prioritized Attack Timeline &amp; Node Criticality (Eq. 9)</div>
+                <div class="card-title" style="margin-bottom: 12px;">Prioritized Attack Timeline &amp; Node Criticality (Eq. 10)</div>
                 <div style="overflow-x: auto;">
                     <table>
                         <thead>
@@ -753,21 +923,21 @@
         <!-- TAB 3: TRAIN & UPLOAD CUSTOM DATASET -->
         <div id="view-train" class="hidden">
             <div class="grid-4">
-                <div class="stat-box">
+                <div class="stat-box accent-emerald">
                     <div class="stat-label">Active Deployed Model</div>
-                    <div id="trainActiveModel" class="stat-val" style="font-size: 16px; color: var(--emerald);">Loading...</div>
+                    <div id="trainActiveModel" class="stat-val" style="font-size: 16px; color: var(--emerald-text);">Loading...</div>
                 </div>
-                <div class="stat-box">
+                <div class="stat-box accent-blue">
                     <div class="stat-label">Training Corpus Size</div>
-                    <div id="trainSampleCount" class="stat-val" style="color: var(--cyan);">10,080</div>
+                    <div id="trainSampleCount" class="stat-val">10,080</div>
                 </div>
-                <div class="stat-box">
+                <div class="stat-box accent-amber">
                     <div class="stat-label">Best OOD (OpenPhish)</div>
-                    <div id="trainBestOod" class="stat-val" style="color: var(--amber);">90.00%</div>
+                    <div id="trainBestOod" class="stat-val" style="color: var(--amber-text);">90.00%</div>
                 </div>
-                <div class="stat-box">
+                <div class="stat-box accent-cyan">
                     <div class="stat-label">Last Training Duration</div>
-                    <div id="trainElapsed" class="stat-val" style="color: var(--violet);">--</div>
+                    <div id="trainElapsed" class="stat-val" style="color: var(--cyan);">--</div>
                 </div>
             </div>
 
@@ -775,31 +945,31 @@
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <div class="card-title" style="color: var(--cyan);">📂 Upload Custom CSV Dataset</div>
+                            <div class="card-title">Upload Custom CSV Dataset</div>
                             <div class="card-sub">Supports <code>URL,Label</code> columns (<code>phishing/legitimate</code>, <code>bad/good</code>, or <code>1/0</code>).</div>
                         </div>
                     </div>
 
                     <div class="dropzone">
-                        <input type="file" id="csvFileInput" accept=".csv,.txt" style="color: #e2e8f0; font-family: var(--mono); font-size: 12.5px; width: 100%;">
+                        <input type="file" id="csvFileInput" accept=".csv,.txt" style="color: var(--text-secondary); font-family: var(--mono); font-size: 12px; width: 100%;">
                     </div>
 
-                    <label style="display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: #cbd5e1; margin-bottom: 14px; cursor: pointer;">
+                    <label style="display: flex; align-items: center; gap: 9px; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 14px; cursor: pointer;">
                         <input type="checkbox" id="mergeBuiltinUpload" checked>
-                        Merge uploaded rows with built-in 10,080 real-world corpus (Recommended)
+                        Merge uploaded rows with built-in 10,080-URL corpus (Recommended)
                     </label>
 
                     <div class="input-group" style="margin-bottom: 0;">
                         <button type="button" onclick="uploadAndTrain()" id="uploadTrainBtn" class="btn-primary">Upload CSV &amp; Train</button>
-                        <a href="sample.csv" download class="sample-btn">⬇ Download Sample CSV (80 URLs)</a>
+                        <a href="/api/dataset/sample-csv" download class="sample-btn">Download Sample CSV (80 URLs)</a>
                     </div>
                 </div>
 
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <div class="card-title" style="color: var(--emerald);">⚡ Quick-Add New Phishing / Legitimate URLs</div>
-                            <div class="card-sub">Paste <code>url,label</code> lines directly to teach the detector new threat patterns without creating a file.</div>
+                            <div class="card-title">Quick-Add New Phishing / Legitimate URLs</div>
+                            <div class="card-sub">Paste <code>url,label</code> lines directly to retrain the detector without uploading a file.</div>
                         </div>
                     </div>
 
@@ -807,12 +977,12 @@
 
                     <div class="input-group" style="margin-bottom: 0;">
                         <button type="button" onclick="quickTrainFromText(true)" class="btn-primary btn-emerald">Train with Pasted URLs</button>
-                        <button type="button" onclick="quickTrainFromText(false)" class="sample-btn">↻ Retrain on Built-in 10,080 URLs</button>
+                        <button type="button" onclick="quickTrainFromText(false)" class="sample-btn">Retrain on Built-in 10,080 URLs</button>
                     </div>
                 </div>
             </div>
 
-            <div id="trainStatusBanner" class="card hidden" style="padding: 14px 20px;"></div>
+            <div id="trainStatusBanner" class="card hidden" style="padding: 13px 18px;"></div>
 
             <div class="card">
                 <div class="card-title" style="margin-bottom: 12px;">Trained Classifier Benchmark Results (Live Run)</div>
@@ -841,10 +1011,10 @@
             <div class="card">
                 <div class="card-header">
                     <div>
-                        <div class="card-title" style="color: var(--amber);">🛡 Adversarial Evasion &amp; Perturbation Simulator</div>
-                        <div class="card-sub">Stress-test the classifier against 5 automated URL obfuscation tactics in real time.</div>
+                        <div class="card-title">Adversarial Evasion &amp; Perturbation Lab</div>
+                        <div class="card-sub">Evaluate classifier stability against 5 URL obfuscation tactics in real time.</div>
                     </div>
-                    <span class="tag-chip" style="background: var(--amber-soft); color: var(--amber); border-color: rgba(255,184,0,0.4);">ROBUSTNESS LAB</span>
+                    <span class="tag-chip">ROBUSTNESS LAB</span>
                 </div>
 
                 <div class="input-group" style="margin-bottom: 0;">
@@ -856,32 +1026,32 @@
                         <option value="Shortener Wrapping">Shortener Wrapping</option>
                         <option value="Parameter Obfuscation">Parameter Obfuscation</option>
                     </select>
-                    <button type="button" onclick="runAttackSimulation()" class="btn-primary btn-amber">Execute Attack</button>
+                    <button type="button" onclick="runAttackSimulation()" class="btn-primary btn-amber">Execute Perturbation</button>
                 </div>
             </div>
 
             <div id="simResultContainer" class="card">
                 <div class="card-header">
-                    <div class="card-title">Simulation Comparison</div>
-                    <span id="resistedBadge" class="badge badge-legit">🛡 Attack Resisted</span>
+                    <div class="card-title">Pre- vs. Post-Perturbation Comparison</div>
+                    <span id="resistedBadge" class="badge badge-legit">Attack Resisted</span>
                 </div>
 
                 <div class="grid-2">
-                    <div class="stat-box">
+                    <div class="stat-box accent-blue">
                         <div class="stat-label">Original Input URL</div>
-                        <div id="origUrlText" style="font-family: var(--mono); font-size: 12.5px; color: var(--cyan); margin: 4px 0 12px 0; word-break: break-all;">http://paypal.com/signin</div>
-                        <div style="display: flex; justify-content: space-between; font-size: 12.5px; border-top: 1px solid rgba(148,163,184,0.16); padding-top: 10px;">
-                            <span>Verdict: <strong id="origPredText" style="color: #ff6aa8;">Phishing</strong></span>
+                        <div id="origUrlText" style="font-family: var(--mono); font-size: 12px; color: var(--text-primary); margin: 4px 0 12px 0; word-break: break-all;">http://paypal.com/signin</div>
+                        <div style="display: flex; justify-content: space-between; font-size: 12px; border-top: 1px solid var(--border-subtle); padding-top: 10px;">
+                            <span>Verdict: <strong id="origPredText" style="color: var(--danger-text);">Phishing</strong></span>
                             <span>Risk: <strong id="origScoreText" style="color: var(--cyan);">100.0%</strong></span>
                         </div>
                     </div>
 
-                    <div class="stat-box" style="border-color: rgba(255, 184, 0, 0.4);">
-                        <div class="stat-label" style="color: var(--amber);">Perturbed Evasion URL</div>
-                        <div id="pertUrlText" style="font-family: var(--mono); font-size: 12.5px; color: #fde68a; margin: 4px 0 12px 0; word-break: break-all;">http://paypa1.com/signin</div>
-                        <div style="display: flex; justify-content: space-between; font-size: 12.5px; border-top: 1px solid rgba(148,163,184,0.16); padding-top: 10px;">
-                            <span>Verdict: <strong id="pertPredText" style="color: #ff6aa8;">Phishing</strong></span>
-                            <span>Risk: <strong id="pertScoreText" style="color: var(--amber);">100.0%</strong></span>
+                    <div class="stat-box accent-amber">
+                        <div class="stat-label" style="color: var(--amber-text);">Perturbed Evasion URL</div>
+                        <div id="pertUrlText" style="font-family: var(--mono); font-size: 12px; color: var(--amber-text); margin: 4px 0 12px 0; word-break: break-all;">http://paypa1.com/signin</div>
+                        <div style="display: flex; justify-content: space-between; font-size: 12px; border-top: 1px solid var(--border-subtle); padding-top: 10px;">
+                            <span>Verdict: <strong id="pertPredText" style="color: var(--danger-text);">Phishing</strong></span>
+                            <span>Risk: <strong id="pertScoreText" style="color: var(--amber-text);">100.0%</strong></span>
                         </div>
                     </div>
                 </div>
@@ -893,10 +1063,10 @@
             <div class="card">
                 <div class="card-header">
                     <div>
-                        <div class="card-title" style="color: var(--violet);">📊 6-Classifier Comparative Matrix</div>
-                        <div class="card-sub">In-distribution accuracy vs. zero-day OOD generalization, per-URL inference latency, and memory footprint.</div>
+                        <div class="card-title">6-Classifier Comparative Matrix</div>
+                        <div class="card-sub">In-distribution accuracy versus zero-day OpenPhish OOD recall, latency, and serialized model footprint.</div>
                     </div>
-                    <span class="tag-chip" style="background: var(--violet-soft); color: #d8b4fe; border-color: rgba(168,85,247,0.4);">LIVE BENCHMARK</span>
+                    <span class="tag-chip">LIVE BENCHMARK</span>
                 </div>
 
                 <div style="overflow-x: auto;">
@@ -908,7 +1078,7 @@
                                 <th>F1-Score</th>
                                 <th style="color: var(--cyan);">OOD Accuracy</th>
                                 <th style="color: var(--cyan);">OOD F1-Score</th>
-                                <th style="color: var(--violet);">Latency (ms)</th>
+                                <th>Latency (ms)</th>
                                 <th>Model Size</th>
                             </tr>
                         </thead>
@@ -923,8 +1093,8 @@
             <div class="card">
                 <div class="card-header">
                     <div>
-                        <div class="card-title" style="color: var(--emerald);">⚡ High-Throughput Batch Threat Scanner</div>
-                        <div class="card-sub">Paste up to 50 URLs (one per line) for parallelized batch classification and latency profiling.</div>
+                        <div class="card-title">Batch Threat Triage Scanner</div>
+                        <div class="card-sub">Scan up to 50 URLs (one per line) with per-item risk scoring and latency telemetry.</div>
                     </div>
                 </div>
 
@@ -949,8 +1119,8 @@
                             </tr>
                         </thead>
                         <tbody id="batchTableBody">
-                            <tr><td>http://paypal.com/signin</td><td style="color:#ff6aa8; font-weight:bold;">Phishing</td><td>99.0%</td><td style="color:#94a3b8;">0.45 ms</td></tr>
-                            <tr><td>https://google.com</td><td style="color:#00ffa3; font-weight:bold;">Legitimate</td><td>0.3%</td><td style="color:#94a3b8;">0.38 ms</td></tr>
+                            <tr><td>http://paypal.com/signin</td><td style="color:var(--danger-text); font-weight:700;">Phishing</td><td>99.0%</td><td style="color:var(--text-muted);">0.45 ms</td></tr>
+                            <tr><td>https://google.com</td><td style="color:var(--emerald-text); font-weight:700;">Legitimate</td><td>0.3%</td><td style="color:var(--text-muted);">0.38 ms</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -965,6 +1135,26 @@
         var lastKgNodes = {};
         var lastPredictionData = null;
         var lastCorrelationData = null;
+
+        function toggleTheme() {
+            var root = document.documentElement;
+            var cur = root.getAttribute('data-theme') || 'dark';
+            var next = cur === 'dark' ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            document.getElementById('themeIcon').innerText = next === 'dark' ? 'LIGHT' : 'DARK';
+            try { localStorage.setItem('cg_theme', next); } catch (e) {}
+            if (lastCorrelationData) renderKnowledgeGraph(lastCorrelationData);
+        }
+
+        function initTheme() {
+            try {
+                var saved = localStorage.getItem('cg_theme');
+                if (saved === 'light' || saved === 'dark') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                    document.getElementById('themeIcon').innerText = saved === 'dark' ? 'LIGHT' : 'DARK';
+                }
+            } catch (e) {}
+        }
 
         function switchTab(tab) {
             var tabs = ['single', 'kg', 'train', 'robustness', 'benchmark', 'batch'];
@@ -999,44 +1189,74 @@
             setTimeout(analyzeSingleURL, 50);
         }
 
+        function sendInspectedToKg() {
+            var u = document.getElementById('urlInput').value.trim();
+            if (u) {
+                document.getElementById('kgNewUrl').value = u;
+            }
+            switchTab('kg');
+            setTimeout(function() {
+                if (currentKgEvents === null) {
+                    fetch('/api/correlate/sample?delta_t_sec=1800&tau_corr=0.35')
+                        .then(function(r) { return r.json(); })
+                        .then(function(data) {
+                            currentKgEvents = data.raw_events || [];
+                            injectCorrelationEvent();
+                        });
+                } else {
+                    injectCorrelationEvent();
+                }
+            }, 60);
+        }
+
         function renderPredictionResult(data) {
             lastPredictionData = data;
             document.getElementById('singleResults').className = 'card';
             var isPhish = data.prediction === 'Phishing';
             var verdictBadge = document.getElementById('verdictBadge');
+            var verdictBox = document.getElementById('verdictBox');
             if (isPhish) {
                 verdictBadge.className = 'badge badge-phishing';
-                verdictBadge.innerHTML = '⚠ PHISHING THREAT';
+                verdictBadge.innerText = 'PHISHING THREAT';
+                verdictBox.className = 'stat-box accent-danger';
             } else {
                 verdictBadge.className = 'badge badge-legit';
-                verdictBadge.innerHTML = '✓ LEGITIMATE URL';
+                verdictBadge.innerText = 'LEGITIMATE URL';
+                verdictBox.className = 'stat-box accent-emerald';
             }
 
             var prob = Number(data.phishing_probability || 0);
             document.getElementById('riskLevelSub').innerText = 'SEVERITY: ' + (data.risk_level || 'LOW RISK').toUpperCase();
             document.getElementById('riskPercent').innerText = prob.toFixed(1) + '%';
-            document.getElementById('riskPercent').style.color = prob >= 70 ? '#ff2a85' : (prob >= 40 ? '#ffb800' : '#00ffa3');
+            var gaugeCol = prob >= 70 ? '#ef4444' : (prob >= 40 ? '#f59e0b' : '#10b981');
+            document.getElementById('riskPercent').style.color = gaugeCol;
             document.getElementById('riskBar').style.width = prob + '%';
 
-            // Update circular gauge
             var circ = 150.8;
             var offset = circ - (circ * Math.min(100, Math.max(0, prob)) / 100);
             var gauge = document.getElementById('riskGaugeCircle');
             if (gauge) {
                 gauge.setAttribute('stroke-dashoffset', offset.toFixed(1));
-                gauge.setAttribute('stroke', prob >= 70 ? '#ff2a85' : (prob >= 40 ? '#ffb800' : '#00ffa3'));
+                gauge.setAttribute('stroke', gaugeCol);
             }
 
             document.getElementById('latencyValue').innerText = (data.inference_latency_ms || 0.08) + ' ms';
-            document.getElementById('modelInfo').innerText = data.model_used || 'CyberGuard AI Engine';
+            document.getElementById('modelInfo').innerText = data.model_used || 'CyberGuard SOC';
             document.getElementById('sanitizedPreview').innerText = data.sanitized_url || data.url || '';
+
+            var raw = data.raw_features || {};
+            document.getElementById('metaScheme').innerText = Number(raw.has_https) === 1 ? 'HTTPS' : (Number(raw.has_http) === 1 ? 'HTTP' : 'OTHER');
+            document.getElementById('metaLength').innerText = (raw.url_length || 0) + ' chars';
+            document.getElementById('metaSubdomains').innerText = raw.num_subdomains !== undefined ? raw.num_subdomains : '0';
+            document.getElementById('metaEntropy').innerText = raw.shannon_entropy !== undefined ? Number(raw.shannon_entropy).toFixed(3) : '--';
+            document.getElementById('metaKeywords').innerText = raw.num_suspicious_words !== undefined ? raw.num_suspicious_words : '0';
 
             var rfContainer = document.getElementById('riskFactorsContainer');
             rfContainer.innerHTML = '';
             var riskFactors = data.top_risk_factors || [];
             var safeFactors = data.top_safety_factors || [];
             if (riskFactors.length === 0 && safeFactors.length === 0) {
-                rfContainer.innerHTML = '<div style="background: var(--emerald-soft); border: 1px solid rgba(0,255,163,0.3); color: var(--emerald); padding: 12px; border-radius: 10px; font-size: 12.5px;">No critical phishing risk indicators detected.</div>';
+                rfContainer.innerHTML = '<div style="background: var(--emerald-soft); border: 1px solid rgba(16,185,129,0.3); color: var(--emerald-text); padding: 12px; border-radius: 8px; font-size: 12.5px;">No critical phishing risk indicators detected.</div>';
             } else {
                 var maxAbs = 0.001;
                 for (var m = 0; m < riskFactors.length; m++) maxAbs = Math.max(maxAbs, Math.abs(riskFactors[m].impact_score || 0));
@@ -1046,19 +1266,18 @@
                     var item = riskFactors[i];
                     var score = item.impact_score !== undefined ? item.impact_score : 1.0;
                     var pct = Math.min(100, Math.max(8, (Math.abs(score) / maxAbs) * 100));
-                    rfContainer.innerHTML += '<div class="factor-item"><div class="factor-top"><div><strong>' + item.feature + '</strong> <span style="color:var(--text-dim); font-family:var(--mono); font-size:11px;">(' + item.raw_value + ')</span></div><div class="factor-score">+' + score.toFixed(3) + '</div></div><div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + pct.toFixed(1) + '%; background: linear-gradient(90deg, #ff2a85, #f97316);"></div></div></div>';
+                    rfContainer.innerHTML += '<div class="factor-item"><div class="factor-top"><div><strong>' + item.feature + '</strong> <span style="color:var(--text-dim); font-family:var(--mono); font-size:11px;">(' + item.raw_value + ')</span></div><div class="factor-score">+' + score.toFixed(3) + '</div></div><div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + pct.toFixed(1) + '%; background: #ef4444;"></div></div></div>';
                 }
                 for (var s = 0; s < Math.min(2, safeFactors.length); s++) {
                     var sf = safeFactors[s];
                     var sScore = sf.impact_score !== undefined ? sf.impact_score : -0.1;
                     var sPct = Math.min(100, Math.max(8, (Math.abs(sScore) / maxAbs) * 100));
-                    rfContainer.innerHTML += '<div class="factor-item"><div class="factor-top"><div><strong>' + sf.feature + '</strong> <span style="color:var(--text-dim); font-family:var(--mono); font-size:11px;">(' + sf.raw_value + ')</span></div><div class="factor-safe">' + sScore.toFixed(3) + '</div></div><div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + sPct.toFixed(1) + '%; background: linear-gradient(90deg, #00ffa3, #00f0ff);"></div></div></div>';
+                    rfContainer.innerHTML += '<div class="factor-item"><div class="factor-top"><div><strong>' + sf.feature + '</strong> <span style="color:var(--text-dim); font-family:var(--mono); font-size:11px;">(' + sf.raw_value + ')</span></div><div class="factor-safe">' + sScore.toFixed(3) + '</div></div><div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + sPct.toFixed(1) + '%; background: #10b981;"></div></div></div>';
                 }
             }
 
             var fGrid = document.getElementById('featureMetricsGrid');
             fGrid.innerHTML = '';
-            var raw = data.raw_features || {};
             var keys = Object.keys(raw);
             for (var j = 0; j < keys.length; j++) {
                 var k = keys[j];
@@ -1144,11 +1363,12 @@
             if (!nd) return;
             var box = document.getElementById('kgNodeInspector');
             var urlTxt = nd.url ? ('<span style="color:var(--cyan);">URL: ' + nd.url + '</span>') : ('<span style="color:var(--text-muted);">' + (nd.details || nd.event_type) + '</span>');
-            box.innerHTML = '<div><strong style="color:#fff; font-family:var(--mono);">' + nd.id + ' · ' + nd.event_type + '</strong> <span style="color:' + nd.stage_color + '; font-family:var(--mono); font-size:11px;">[' + nd.stage + ']</span><div style="margin-top:4px; font-size:12px;">' + urlTxt + '</div></div><div style="font-family:var(--mono); font-size:11.5px; color:#cbd5e1;">Entity: <strong>' + nd.entity + '</strong> · Risk R_node: <strong style="color:var(--cyan);">' + nd.risk_score.toFixed(3) + '</strong></div>';
+            box.innerHTML = '<div><strong style="color:var(--text-primary); font-family:var(--mono);">' + nd.id + ' · ' + nd.event_type + '</strong> <span style="color:var(--accent); font-family:var(--mono); font-size:11px;">[' + nd.stage + ']</span><div style="margin-top:4px; font-size:12px;">' + urlTxt + '</div></div><div style="font-family:var(--mono); font-size:11.5px; color:var(--text-secondary);">Entity: <strong>' + nd.entity + '</strong> · Risk R_node: <strong style="color:var(--cyan);">' + nd.risk_score.toFixed(3) + '</strong></div>';
         }
 
         function renderKnowledgeGraph(data) {
             lastCorrelationData = data;
+            var isLight = document.documentElement.getAttribute('data-theme') === 'light';
             var sum = data.summary || {};
             document.getElementById('kgTotalEvents').innerText = sum.total_events || 0;
             document.getElementById('kgTotalEdges').innerText = sum.correlated_edges || 0;
@@ -1159,11 +1379,11 @@
             chainsBar.innerHTML = '';
             var chains = data.attack_chains || [];
             if (chains.length === 0) {
-                chainsBar.innerHTML = '<span class="chain-pill">No correlated multi-stage attack chains above τ_corr threshold.</span>';
+                chainsBar.innerHTML = '<span class="chain-pill">No correlated multi-stage attack chains above threshold.</span>';
             } else {
                 for (var c = 0; c < chains.length; c++) {
                     var ch = chains[c];
-                    chainsBar.innerHTML += '<span class="chain-pill"><strong>' + ch.chain_id + '</strong> ' + ch.node_ids.join(' → ') + ' · ' + ch.stage_count + ' Stages · Peak ' + ch.max_risk_percent + '%</span>';
+                    chainsBar.innerHTML += '<span class="chain-pill"><strong>' + ch.chain_id + '</strong> ' + ch.node_ids.join(' &rarr; ') + ' · ' + ch.stage_count + ' Stages · Peak ' + ch.max_risk_percent + '%</span>';
                 }
             }
 
@@ -1189,16 +1409,22 @@
                 }
             }
 
+            var edgeCol = isLight ? '#2563eb' : '#60a5fa';
+            var hdrBg = isLight ? '#ffffff' : '#111827';
+            var hdrBorder = isLight ? '#cbd5e1' : '#334155';
+            var hdrTxt = isLight ? '#475569' : '#94a3b8';
+            var lblBg = isLight ? '#ffffff' : '#0b111d';
+            var nodeLabelCol = isLight ? '#0f172a' : '#e2e8f0';
+
             var svgHtml = '<defs>' +
-                '<marker id="kgArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="#00f0ff"/></marker>' +
-                '<filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+                '<marker id="kgArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="' + edgeCol + '"/></marker>' +
                 '</defs>';
 
-            var stageTitles = ['01 // RECON', '02 // INTRUSION', '03 // ESCALATION', '04 // LATERAL', '05 // EXFILTRATE'];
+            var stageTitles = ['01 RECON', '02 INTRUSION', '03 ESCALATION', '04 LATERAL', '05 EXFILTRATE'];
             for (var st = 1; st <= 5; st++) {
-                svgHtml += '<rect x="' + (colX[st] - 62) + '" y="10" width="124" height="22" rx="6" fill="rgba(15,23,42,0.9)" stroke="rgba(0,240,255,0.22)"/>';
-                svgHtml += '<text x="' + colX[st] + '" y="24.5" fill="#94a3b8" font-family="monospace" font-size="10" font-weight="bold" text-anchor="middle">' + stageTitles[st - 1] + '</text>';
-                svgHtml += '<line x1="' + colX[st] + '" y1="36" x2="' + colX[st] + '" y2="308" stroke="rgba(56,189,248,0.12)" stroke-dasharray="4 4"/>';
+                svgHtml += '<rect x="' + (colX[st] - 62) + '" y="10" width="124" height="22" rx="5" fill="' + hdrBg + '" stroke="' + hdrBorder + '"/>';
+                svgHtml += '<text x="' + colX[st] + '" y="24.5" fill="' + hdrTxt + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + stageTitles[st - 1] + '</text>';
+                svgHtml += '<line x1="' + colX[st] + '" y1="36" x2="' + colX[st] + '" y2="308" stroke="' + hdrBorder + '" stroke-dasharray="4 4" opacity="0.45"/>';
             }
 
             for (var e = 0; e < edges.length; e++) {
@@ -1213,7 +1439,6 @@
                 var sy = p1.y + (dy / dist) * 28;
                 var tx = p2.x - (dx / dist) * 33;
                 var ty = p2.y - (dy / dist) * 33;
-                // Gentle arc for long multi-stage hops so labels never stack
                 var hopSpan = Math.abs(p2.x - p1.x);
                 var curveOffset = hopSpan > 220 ? -36 : 0;
                 var cx = (sx + tx) / 2;
@@ -1221,22 +1446,22 @@
                 var lx = 0.25 * sx + 0.5 * cx + 0.25 * tx;
                 var ly = 0.25 * sy + 0.5 * cy + 0.25 * ty;
 
-                svgHtml += '<path d="M ' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + '" fill="none" stroke="#00f0ff" stroke-width="1.8" marker-end="url(#kgArrow)" opacity="0.82"/>';
-                svgHtml += '<rect x="' + (lx - 18).toFixed(1) + '" y="' + (ly - 9).toFixed(1) + '" width="36" height="15" rx="5" fill="#050711" stroke="rgba(0,240,255,0.4)"/>';
-                svgHtml += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 2).toFixed(1) + '" fill="#00f0ff" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + ed.weight.toFixed(2) + '</text>';
+                svgHtml += '<path d="M ' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + '" fill="none" stroke="' + edgeCol + '" stroke-width="1.8" marker-end="url(#kgArrow)" opacity="0.88"/>';
+                svgHtml += '<rect x="' + (lx - 18).toFixed(1) + '" y="' + (ly - 9).toFixed(1) + '" width="36" height="15" rx="4" fill="' + lblBg + '" stroke="' + hdrBorder + '"/>';
+                svgHtml += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 2).toFixed(1) + '" fill="' + edgeCol + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + ed.weight.toFixed(2) + '</text>';
             }
 
             for (var n = 0; n < nodes.length; n++) {
                 var nd = nodes[n];
                 var p = pos[nd.id];
-                var strokeCol = nd.priority === 'CRITICAL' ? '#ff2a85' : (nd.priority === 'HIGH' ? '#ffb800' : (nd.priority === 'MEDIUM' ? '#00f0ff' : '#00ffa3'));
-                var fillCol = nd.priority === 'CRITICAL' ? '#2e071b' : (nd.priority === 'HIGH' ? '#2b1b04' : '#091124');
+                var strokeCol = nd.priority === 'CRITICAL' ? '#ef4444' : (nd.priority === 'HIGH' ? '#f59e0b' : (nd.priority === 'MEDIUM' ? '#3b82f6' : '#10b981'));
+                var fillCol = isLight ? '#ffffff' : (nd.priority === 'CRITICAL' ? '#241117' : (nd.priority === 'HIGH' ? '#241c0d' : '#111827'));
                 svgHtml += '<g style="cursor:pointer;" onclick="inspectKgNode(\'' + nd.id + '\')">';
-                svgHtml += '<circle cx="' + p.x + '" cy="' + p.y + '" r="26" fill="' + fillCol + '" stroke="' + strokeCol + '" stroke-width="2.4" filter="url(#neonGlow)"/>';
-                svgHtml += '<text x="' + p.x + '" y="' + (p.y - 2) + '" fill="#ffffff" font-family="monospace" font-size="11.5" font-weight="bold" text-anchor="middle">' + nd.id + '</text>';
+                svgHtml += '<circle cx="' + p.x + '" cy="' + p.y + '" r="25" fill="' + fillCol + '" stroke="' + strokeCol + '" stroke-width="2.2"/>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y - 2) + '" fill="' + nodeLabelCol + '" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">' + nd.id + '</text>';
                 svgHtml += '<text x="' + p.x + '" y="' + (p.y + 12) + '" fill="' + strokeCol + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + nd.risk_percent + '%</text>';
-                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 41) + '" fill="#e2e8f0" font-size="10" font-weight="600" text-anchor="middle">' + nd.event_type.slice(0, 22) + '</text>';
-                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 54) + '" fill="#64748b" font-family="monospace" font-size="9" text-anchor="middle">' + nd.entity + '</text>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 40) + '" fill="' + nodeLabelCol + '" font-size="10" font-weight="600" text-anchor="middle">' + nd.event_type.slice(0, 22) + '</text>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 53) + '" fill="#64748b" font-family="monospace" font-size="9" text-anchor="middle">' + nd.entity + '</text>';
                 svgHtml += '</g>';
             }
             svg.innerHTML = svgHtml;
@@ -1251,8 +1476,8 @@
             for (var r = 0; r < ranked.length; r++) {
                 var rn = ranked[r];
                 var pClass = rn.priority === 'CRITICAL' ? 'badge-crit' : (rn.priority === 'HIGH' ? 'badge-high' : 'badge-low');
-                var desc = rn.url ? (rn.event_type + '<br><span style="color:#64748b;font-size:10px;">' + rn.url.slice(0, 52) + '</span>') : rn.event_type;
-                tbody.innerHTML += '<tr><td><strong style="color:var(--cyan);">' + rn.id + '</strong></td><td>' + rn.time_label + '</td><td>' + desc + '</td><td style="color:' + rn.stage_color + ';">' + rn.stage + '</td><td>' + rn.entity + '</td><td>' + (rn.threat_prob * 100).toFixed(1) + '%</td><td>' + rn.betweenness_centrality.toFixed(3) + '</td><td><strong>' + rn.risk_score.toFixed(3) + '</strong></td><td><span class="' + pClass + '">' + rn.priority + '</span></td></tr>';
+                var desc = rn.url ? (rn.event_type + '<br><span style="color:var(--text-dim);font-size:10px;">' + rn.url.slice(0, 52) + '</span>') : rn.event_type;
+                tbody.innerHTML += '<tr><td><strong style="color:var(--cyan);">' + rn.id + '</strong></td><td>' + rn.time_label + '</td><td>' + desc + '</td><td>' + rn.stage + '</td><td>' + rn.entity + '</td><td>' + (rn.threat_prob * 100).toFixed(1) + '%</td><td>' + rn.betweenness_centrality.toFixed(3) + '</td><td><strong>' + rn.risk_score.toFixed(3) + '</strong></td><td><span class="' + pClass + '">' + rn.priority + '</span></td></tr>';
             }
         }
 
@@ -1276,10 +1501,10 @@
                     var badge = document.getElementById('resistedBadge');
                     if (data.attack_resisted) {
                         badge.className = 'badge badge-legit';
-                        badge.innerText = '🛡 Attack Resisted';
+                        badge.innerText = 'Attack Resisted';
                     } else {
                         badge.className = 'badge badge-phishing';
-                        badge.innerText = '⚠ Prediction Bypassed';
+                        badge.innerText = 'Prediction Bypassed';
                     }
                 })
                 .catch(function(err) { console.error(err); });
@@ -1297,7 +1522,7 @@
                     for (var i = 0; i < models.length; i++) {
                         var m = models[i];
                         var isBest = m.Model === best;
-                        tbody.innerHTML += '<tr class="' + (isBest ? 'best-row' : '') + '"><td>' + m.Model + (isBest ? ' ★ (Active)' : '') + '</td><td>' + (m.Accuracy * 100).toFixed(2) + '%</td><td>' + (m['F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD Accuracy'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--violet);">' + m['Latency (ms)'].toFixed(4) + ' ms</td><td>' + m['Model Size (KB)'] + ' KB</td></tr>';
+                        tbody.innerHTML += '<tr class="' + (isBest ? 'best-row' : '') + '"><td>' + m.Model + (isBest ? ' (Active)' : '') + '</td><td>' + (m.Accuracy * 100).toFixed(2) + '%</td><td>' + (m['F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD Accuracy'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD F1-Score'] * 100).toFixed(2) + '%</td><td>' + m['Latency (ms)'].toFixed(4) + ' ms</td><td>' + m['Model Size (KB)'] + ' KB</td></tr>';
                     }
                 })
                 .catch(function(err) { console.error(err); });
@@ -1338,7 +1563,7 @@
                 for (var k = 0; k < list.length; k++) {
                     var item = list[k];
                     var isPhish = item.prediction === 'Phishing';
-                    tbody.innerHTML += '<tr><td>' + item.url + '</td><td style="color:' + (isPhish ? '#ff6aa8' : '#00ffa3') + '; font-weight:bold;">' + item.prediction + '</td><td>' + item.phishing_probability + '%</td><td style="color:var(--text-muted);">' + item.latency_ms + ' ms</td></tr>';
+                    tbody.innerHTML += '<tr><td>' + item.url + '</td><td style="color:' + (isPhish ? 'var(--danger-text)' : 'var(--emerald-text)') + '; font-weight:700;">' + item.prediction + '</td><td>' + item.phishing_probability + '%</td><td style="color:var(--text-muted);">' + item.latency_ms + ' ms</td></tr>';
                 }
             })
             .catch(function(err) { console.error(err); });
@@ -1349,7 +1574,7 @@
                 .then(function(res) { return res.json(); })
                 .then(function(info) {
                     document.getElementById('trainActiveModel').innerText = info.active_model + ' (' + info.model_size_kb + ' KB)';
-                    document.getElementById('navModelStatus').innerText = 'SOC ONLINE · ' + info.active_model.toUpperCase() + ' · 26-D VECTOR';
+                    document.getElementById('navModelStatus').innerText = 'ENGINE ONLINE · ' + info.active_model.toUpperCase() + ' · 26 FEATURES';
                 })
                 .catch(function(err) { console.error(err); });
         }
@@ -1357,8 +1582,8 @@
         function showTrainBanner(msg, isError) {
             var el = document.getElementById('trainStatusBanner');
             el.className = 'card';
-            el.style.borderColor = isError ? 'var(--magenta)' : 'var(--emerald)';
-            el.style.color = isError ? '#ff94c2' : 'var(--emerald)';
+            el.style.borderColor = isError ? 'var(--danger)' : 'var(--emerald)';
+            el.style.color = isError ? 'var(--danger-text)' : 'var(--emerald-text)';
             el.innerText = msg;
         }
 
@@ -1371,7 +1596,7 @@
             document.getElementById('trainActiveModel').innerText = report.best_model;
             document.getElementById('trainSampleCount').innerText = (ds.total_samples || 0).toLocaleString();
             document.getElementById('trainElapsed').innerText = (report.training_time_sec || 0) + ' s';
-            document.getElementById('navModelStatus').innerText = 'SOC ONLINE · ' + report.best_model.toUpperCase() + ' · 26-D VECTOR';
+            document.getElementById('navModelStatus').innerText = 'ENGINE ONLINE · ' + report.best_model.toUpperCase() + ' · 26 FEATURES';
 
             var models = report.models || [];
             var bestOod = 0;
@@ -1381,7 +1606,7 @@
                 var m = models[i];
                 if (m['OOD Accuracy'] > bestOod) bestOod = m['OOD Accuracy'];
                 var isBest = m.Model === report.best_model;
-                tbody.innerHTML += '<tr class="' + (isBest ? 'best-row' : '') + '"><td>' + m.Model + (isBest ? ' ★ (Active)' : '') + '</td><td>' + (m.Accuracy * 100).toFixed(2) + '%</td><td>' + (m.Precision * 100).toFixed(2) + '%</td><td>' + (m.Recall * 100).toFixed(2) + '%</td><td>' + (m['F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD Accuracy'] * 100).toFixed(2) + '%</td><td>' + m['Latency (ms)'].toFixed(4) + ' ms</td><td>' + m['Model Size (KB)'] + ' KB</td></tr>';
+                tbody.innerHTML += '<tr class="' + (isBest ? 'best-row' : '') + '"><td>' + m.Model + (isBest ? ' (Active)' : '') + '</td><td>' + (m.Accuracy * 100).toFixed(2) + '%</td><td>' + (m.Precision * 100).toFixed(2) + '%</td><td>' + (m.Recall * 100).toFixed(2) + '%</td><td>' + (m['F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD Accuracy'] * 100).toFixed(2) + '%</td><td>' + m['Latency (ms)'].toFixed(4) + ' ms</td><td>' + m['Model Size (KB)'] + ' KB</td></tr>';
             }
             document.getElementById('trainBestOod').innerText = (bestOod * 100).toFixed(2) + '%';
             showTrainBanner('Training complete in ' + report.training_time_sec + 's. Active model updated to: ' + report.best_model + ' (' + ds.phishing_samples + ' phishing / ' + ds.legitimate_samples + ' legitimate).', false);
@@ -1446,6 +1671,7 @@
         }
 
         window.onload = function() {
+            initTheme();
             analyzeSingleURL();
             loadBenchmarkMatrix();
             loadDatasetInfo();
