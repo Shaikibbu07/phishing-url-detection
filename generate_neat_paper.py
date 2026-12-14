@@ -255,18 +255,18 @@ def generate_clean_plots():
     fig.patch.set_facecolor('#f8fafc')
     kg_boxes = [
         (0.15, '1. Recon (E1)', 'Port Scan\nR = 0.366 (MED)', '#0f172a', '#0ea5e9', '#7dd3fc'),
-        (2.13, '2. Intrusion (E2)', 'Phishing URL\nR = 0.532 (HIGH)', '#0f172a', '#38bdf8', '#7dd3fc'),
-        (4.11, '3. Escalation (E3)', 'Token & Sudo\nR = 0.573 (HIGH)', '#0f172a', '#f59e0b', '#fcd34d'),
-        (6.09, '4. Lateral (E4)', 'SMB Pivot\nR = 0.668 (HIGH)', '#0f172a', '#ef4444', '#fca5a5'),
-        (8.07, '5. Exfiltrate (E5)', 'Archive Theft\nR = 0.732 (CRIT)', '#14532d', '#22c55e', '#bbf7d0'),
+        (2.16, '2. Intrusion (E2)', 'Phishing URL\nR = 0.532 (HIGH)', '#0f172a', '#38bdf8', '#7dd3fc'),
+        (4.17, '3. Escalation (E3)', 'Token & Sudo\nR = 0.573 (HIGH)', '#0f172a', '#f59e0b', '#fcd34d'),
+        (6.18, '4. Lateral (E4)', 'SMB Pivot\nR = 0.668 (HIGH)', '#0f172a', '#ef4444', '#fca5a5'),
+        (8.19, '5. Exfiltrate (E5)', 'Archive Theft\nR = 0.732 (CRIT)', '#14532d', '#22c55e', '#bbf7d0'),
     ]
     edge_labels = ['0.89', '0.86', '0.83', '0.84']
     for i_, (bx, bt, bs, fc, ec, tc) in enumerate(kg_boxes):
-        _draw_box(ax, bx, 0.72, 1.72, 1.24, bt, bs, fc, ec, tc, tfs_=7.5, sfs_=6.6)
+        _draw_box(ax, bx, 0.72, 1.62, 1.24, bt, bs, fc, ec, tc, tfs_=7.3, sfs_=6.4)
         if i_ < len(kg_boxes) - 1:
-            ax.annotate('', xy=(bx + 1.96, 1.34), xytext=(bx + 1.75, 1.34),
+            ax.annotate('', xy=(bx + 1.98, 1.34), xytext=(bx + 1.65, 1.34),
                         arrowprops=dict(arrowstyle='-|>', color='#334155', lw=1.5, mutation_scale=11))
-            ax.text(bx + 1.855, 1.54, edge_labels[i_], ha='center', va='bottom', fontsize=6.4, fontweight='bold', color='#0369a1')
+            ax.text(bx + 1.815, 1.50, edge_labels[i_], ha='center', va='bottom', fontsize=6.1, fontweight='bold', color='#0369a1')
     banner = FancyBboxPatch((0.15, 0.14), 9.64, 0.38, boxstyle='round,pad=0.02,rounding_size=0.04', facecolor='#e2e8f0', edgecolor='#94a3b8', linewidth=1.0)
     ax.add_patch(banner)
     ax.text(4.97, 0.33, 'Linked via Shared Entity + Time Decay (Eq. 9, c_ij >= 0.35)  |  Unlinked Benign Event (E6) isolated at R = 0.084 (LOW)',

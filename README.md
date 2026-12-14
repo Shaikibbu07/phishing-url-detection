@@ -12,10 +12,11 @@ Real-time **26-vector phishing URL detection**, **XAI feature attribution**, **a
 
 - `src/feature_extractor.py` — Zero-dependency 26-dimensional lexical, protocol, Shannon-entropy, and path-spoofing feature extractor.
 - `src/train_models.py` — Evaluates 6 lightweight classifiers (Gaussian Naive Bayes, Decision Tree, Random Forest, Extra Trees, Linear SVM, Logistic Regression) across in-distribution and OOD feeds.
-- `src/interpretability.py` — Local and global feature risk & safety attribution.
+- `src/interpretability.py` — Global Gini feature importances and directional leave-one-out log-odds attribution per URL.
+- `src/retrain_service.py` — Live custom CSV upload parser (up to 50,000 rows) and 6-model OOD retraining pipeline.
 - `src/robustness_eval.py` — Adversarial perturbation testing (Typosquatting, Subdomain Inflation, Character Noise, Shortener Wrapping, Parameter Obfuscation).
 - `src/correlation_engine.py` — Sliding temporal window correlation ($C_{\mathrm{temporal}}(e_i, e_j) = \exp(-|t_i - t_j|/\Delta t) \cdot \mathbb{I}(\mathrm{entity}_i = \mathrm{entity}_j)$) and Knowledge Graph node criticality ranking ($R_{\mathrm{node}}(v)$).
-- `app.py` — FastAPI server + interactive 5-tab SOC dashboard (`Single Inspector`, `Knowledge Graph`, `Attack Simulator`, `Model Matrix`, `Batch Scanner`).
+- `app.py` — FastAPI server + interactive 6-tab Cyber-Funk SOC dashboard (`Single Inspector`, `Knowledge Graph`, `Train & Upload`, `Attack Simulator`, `Model Matrix`, `Batch Scanner`).
 
 ---
 
@@ -49,6 +50,7 @@ docker run -p 8000:8000 cyberguard-ai
 
 ---
 
-## Conference Manuscript
-- `AI_Based_Phishing_URL_Detection_Paper.pdf` (5-page IEEE conference paper)
+## Conference Manuscript & Overleaf Export
+- `AI_Based_Phishing_URL_Detection_Paper.pdf` (6-page IEEE conference paper)
+- `main.tex` + `plots_v2/` (Overleaf-ready `IEEEtran` LaTeX source and 300-DPI figures)
 - `AI_Based_Phishing_URL_Detection_Paper.html` & `generate_neat_paper.py`
