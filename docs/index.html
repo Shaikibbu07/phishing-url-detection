@@ -208,12 +208,16 @@
         /* Enterprise Surface Cards */
         .card {
             position: relative;
-            background: var(--bg-panel);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.022) 0%, transparent 120px), var(--bg-panel);
             border: 1px solid var(--border-subtle);
-            border-radius: 12px;
+            border-radius: 14px;
             padding: 20px 22px;
             margin-bottom: 18px;
-            box-shadow: var(--shadow-card);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), var(--shadow-card);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            border-color: var(--border-strong);
         }
         .card-header {
             display: flex;
@@ -369,20 +373,26 @@
             margin-bottom: 18px;
         }
         .stat-box {
-            background: var(--bg-inset);
+            background: linear-gradient(165deg, rgba(255, 255, 255, 0.028) 0%, transparent 65%), var(--bg-inset);
             border: 1px solid var(--border-subtle);
             border-left: 3px solid var(--border-strong);
-            border-radius: 10px;
+            border-radius: 11px;
             padding: 14px 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 14px rgba(0, 0, 0, 0.22);
+            transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
         }
-        .stat-box.accent-blue { border-left-color: var(--accent); }
-        .stat-box.accent-cyan { border-left-color: var(--cyan); }
-        .stat-box.accent-emerald { border-left-color: var(--emerald); }
-        .stat-box.accent-amber { border-left-color: var(--amber); }
-        .stat-box.accent-danger { border-left-color: var(--danger); }
+        .stat-box:hover {
+            transform: translateY(-2px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px rgba(0, 0, 0, 0.32);
+        }
+        .stat-box.accent-blue { border-left-color: var(--accent); box-shadow: inset 0 1px 0 rgba(59, 130, 246, 0.12), 0 4px 16px rgba(37, 99, 235, 0.12); }
+        .stat-box.accent-cyan { border-left-color: var(--cyan); box-shadow: inset 0 1px 0 rgba(56, 189, 248, 0.12), 0 4px 16px rgba(56, 189, 248, 0.10); }
+        .stat-box.accent-emerald { border-left-color: var(--emerald); box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.12), 0 4px 16px rgba(16, 185, 129, 0.10); }
+        .stat-box.accent-amber { border-left-color: var(--amber); box-shadow: inset 0 1px 0 rgba(245, 158, 11, 0.12), 0 4px 16px rgba(245, 158, 11, 0.10); }
+        .stat-box.accent-danger { border-left-color: var(--danger); box-shadow: inset 0 1px 0 rgba(239, 68, 68, 0.14), 0 4px 16px rgba(239, 68, 68, 0.12); }
 
         .stat-label {
             font-family: var(--mono);
@@ -460,6 +470,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
         /* XAI Bars */
@@ -532,6 +544,13 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .feature-cell span:first-child {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
         .feature-cell.active-flag {
             border-color: rgba(59, 130, 246, 0.42);
@@ -571,15 +590,27 @@
             font-weight: 700;
         }
 
-        /* Knowledge Graph Canvas & Inspector */
+        /* Knowledge Graph 3D Canvas & Inspector */
         .kg-canvas-wrap {
             background-color: var(--bg-inset);
-            background-image: radial-gradient(var(--kg-dot) 1px, transparent 1px);
-            background-size: 18px 18px;
-            border: 1px solid var(--border-subtle);
-            border-radius: 10px;
-            padding: 12px;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(59, 130, 246, 0.11) 0%, transparent 62%),
+                radial-gradient(var(--kg-dot) 1px, transparent 1px);
+            background-size: 100% 100%, 20px 20px;
+            border: 1px solid var(--border-strong);
+            border-radius: 12px;
+            padding: 14px;
             overflow-x: auto;
+            box-shadow: inset 0 2px 18px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+        .kg-node-group {
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+        .kg-node-group:hover {
+            transform: scale(1.07);
         }
         .chain-pill {
             display: inline-flex;
@@ -863,7 +894,7 @@
                 </div>
                 <div id="kgChainsBar"></div>
                 <div class="kg-canvas-wrap">
-                    <svg id="kgSvg" viewBox="0 0 940 325" style="width: 100%; min-width: 740px; height: auto;"></svg>
+                    <svg id="kgSvg" viewBox="0 0 970 390" style="width: 100%; min-width: 780px; height: auto;"></svg>
                 </div>
                 <div id="kgNodeInspector" class="kg-inspector">
                     <span style="color: var(--text-muted); font-family: var(--mono); font-size: 11.5px;">NODE INSPECTOR: Click any node in the Knowledge Graph above to inspect details.</span>
@@ -1421,68 +1452,143 @@
             }
 
             var pos = {};
-            var colX = { 1: 95, 2: 285, 3: 475, 4: 665, 5: 845 };
+            var rowMeta = {};
+            var colX = { 1: 105, 2: 295, 3: 485, 4: 675, 5: 865 };
+            var maxBucket = 1;
+            for (var b = 1; b <= 5; b++) {
+                if (stageBuckets[b].length > maxBucket) maxBucket = stageBuckets[b].length;
+            }
+            var topPad = 82;
+            var rowPitch = 134;
+            var svgHeight = Math.max(390, topPad + maxBucket * rowPitch + 42);
+            svg.setAttribute('viewBox', '0 0 970 ' + svgHeight);
+
             for (var s = 1; s <= 5; s++) {
                 var list = stageBuckets[s];
-                var spacing = 245 / (list.length + 1);
                 for (var k = 0; k < list.length; k++) {
-                    pos[list[k].id] = { x: colX[s], y: 55 + spacing * (k + 1) };
+                    pos[list[k].id] = { x: colX[s], y: topPad + k * rowPitch + 54 };
+                    rowMeta[list[k].id] = { col: s, row: k };
                 }
             }
 
             var edgeCol = isLight ? '#2563eb' : '#60a5fa';
-            var hdrBg = isLight ? '#ffffff' : '#111827';
+            var edgeGlowCol = isLight ? 'rgba(37,99,235,0.22)' : 'rgba(96,165,250,0.42)';
+            var pulseCol = isLight ? '#38bdf8' : '#a5f3fc';
+            var hdrBg = isLight ? '#ffffff' : '#131c2e';
             var hdrBorder = isLight ? '#cbd5e1' : '#334155';
-            var hdrTxt = isLight ? '#475569' : '#94a3b8';
-            var lblBg = isLight ? '#ffffff' : '#0b111d';
-            var nodeLabelCol = isLight ? '#0f172a' : '#e2e8f0';
+            var hdrTxt = isLight ? '#334155' : '#cbd5e1';
+            var lblBg = isLight ? '#ffffff' : '#0d1424';
+            var pillSubBg = isLight ? 'rgba(241,245,249,0.95)' : 'rgba(13,19,34,0.92)';
+            var nodeLabelCol = isLight ? '#0f172a' : '#f1f5f9';
+            var laneTopCol = isLight ? 'rgba(37,99,235,0.05)' : 'rgba(59,130,246,0.08)';
+            var laneBotCol = isLight ? 'rgba(241,245,249,0.2)' : 'rgba(15,23,42,0.12)';
 
             var svgHtml = '<defs>' +
                 '<marker id="kgArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 z" fill="' + edgeCol + '"/></marker>' +
+                '<filter id="beamGlow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="3.2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
+                '<filter id="orbShadow" x="-35%" y="-35%" width="170%" height="180%"><feDropShadow dx="0" dy="6" stdDeviation="5" flood-color="#000000" flood-opacity="' + (isLight ? '0.18' : '0.65') + '"/></filter>' +
+                '<linearGradient id="laneGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + laneTopCol + '"/><stop offset="100%" stop-color="' + laneBotCol + '"/></linearGradient>' +
+                '<radialGradient id="orbCrit" cx="35%" cy="28%" r="70%"><stop offset="0%" stop-color="#f87171" stop-opacity="0.95"/><stop offset="45%" stop-color="#7f1d1d"/><stop offset="100%" stop-color="#1f090d"/></radialGradient>' +
+                '<radialGradient id="orbHigh" cx="35%" cy="28%" r="70%"><stop offset="0%" stop-color="#fbbf24" stop-opacity="0.92"/><stop offset="45%" stop-color="#78350f"/><stop offset="100%" stop-color="#1c1205"/></radialGradient>' +
+                '<radialGradient id="orbMed" cx="35%" cy="28%" r="70%"><stop offset="0%" stop-color="#60a5fa" stop-opacity="0.92"/><stop offset="45%" stop-color="#1e3a8a"/><stop offset="100%" stop-color="#0a1229"/></radialGradient>' +
+                '<radialGradient id="orbLow" cx="35%" cy="28%" r="70%"><stop offset="0%" stop-color="#34d399" stop-opacity="0.92"/><stop offset="45%" stop-color="#065f46"/><stop offset="100%" stop-color="#051c16"/></radialGradient>' +
+                '<radialGradient id="orbLight" cx="35%" cy="28%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#f1f5f9"/><stop offset="100%" stop-color="#cbd5e1"/></radialGradient>' +
                 '</defs>';
 
             var stageTitles = ['01 RECON', '02 INTRUSION', '03 ESCALATION', '04 LATERAL', '05 EXFILTRATE'];
             for (var st = 1; st <= 5; st++) {
-                svgHtml += '<rect x="' + (colX[st] - 62) + '" y="10" width="124" height="22" rx="5" fill="' + hdrBg + '" stroke="' + hdrBorder + '"/>';
-                svgHtml += '<text x="' + colX[st] + '" y="24.5" fill="' + hdrTxt + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + stageTitles[st - 1] + '</text>';
-                svgHtml += '<line x1="' + colX[st] + '" y1="36" x2="' + colX[st] + '" y2="308" stroke="' + hdrBorder + '" stroke-dasharray="4 4" opacity="0.45"/>';
+                svgHtml += '<rect x="' + (colX[st] - 78) + '" y="44" width="156" height="' + (svgHeight - 58) + '" rx="10" fill="url(#laneGrad)" stroke="' + hdrBorder + '" stroke-opacity="0.28"/>';
+                svgHtml += '<rect x="' + (colX[st] - 66) + '" y="10" width="132" height="24" rx="6" fill="' + hdrBg + '" stroke="' + hdrBorder + '"/>';
+                svgHtml += '<text x="' + colX[st] + '" y="25.5" fill="' + hdrTxt + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + stageTitles[st - 1] + '</text>';
             }
 
+            var placedPills = [];
             for (var e = 0; e < edges.length; e++) {
                 var ed = edges[e];
                 var p1 = pos[ed.source];
                 var p2 = pos[ed.target];
+                var m1 = rowMeta[ed.source];
+                var m2 = rowMeta[ed.target];
                 if (!p1 || !p2) continue;
+
                 var dx = p2.x - p1.x;
                 var dy = p2.y - p1.y;
                 var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-                var sx = p1.x + (dx / dist) * 28;
-                var sy = p1.y + (dy / dist) * 28;
-                var tx = p2.x - (dx / dist) * 33;
-                var ty = p2.y - (dy / dist) * 33;
-                var hopSpan = Math.abs(p2.x - p1.x);
-                var curveOffset = hopSpan > 220 ? -36 : 0;
+                var stageDiff = Math.abs((m2 ? m2.col : 1) - (m1 ? m1.col : 1));
+                var curveOffset = 0;
+
+                if (stageDiff >= 2 && m1 && m2) {
+                    var onTopRow = (m1.row === 0 && m2.row === 0);
+                    if (onTopRow) {
+                        curveOffset = -(62 + (stageDiff - 2) * 34);
+                    } else {
+                        curveOffset = 58 + (stageDiff - 2) * 28;
+                    }
+                } else if (stageDiff === 0) {
+                    curveOffset = 55;
+                }
+
+                var sx = p1.x + (dx / dist) * 29;
+                var sy = p1.y + (dy / dist) * 29;
+                var tx = p2.x - (dx / dist) * 34;
+                var ty = p2.y - (dy / dist) * 34;
+                if (stageDiff >= 2 && m1 && m2 && m1.row === 0 && m2.row === 0) {
+                    sy = p1.y - 14;
+                    ty = p2.y - 16;
+                }
+
                 var cx = (sx + tx) / 2;
                 var cy = (sy + ty) / 2 + curveOffset;
-                var lx = 0.25 * sx + 0.5 * cx + 0.25 * tx;
-                var ly = 0.25 * sy + 0.5 * cy + 0.25 * ty;
 
-                svgHtml += '<path d="M ' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + '" fill="none" stroke="' + edgeCol + '" stroke-width="1.8" marker-end="url(#kgArrow)" opacity="0.88"/>';
-                svgHtml += '<rect x="' + (lx - 18).toFixed(1) + '" y="' + (ly - 9).toFixed(1) + '" width="36" height="15" rx="4" fill="' + lblBg + '" stroke="' + hdrBorder + '"/>';
-                svgHtml += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 2).toFixed(1) + '" fill="' + edgeCol + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + ed.weight.toFixed(2) + '</text>';
+                var tParam = (stageDiff >= 2 && (e % 2 === 1)) ? 0.57 : 0.44;
+                if (stageDiff === 1) tParam = 0.50;
+                var oneMinus = 1 - tParam;
+                var lx = oneMinus * oneMinus * sx + 2 * oneMinus * tParam * cx + tParam * tParam * tx;
+                var ly = oneMinus * oneMinus * sy + 2 * oneMinus * tParam * cy + tParam * tParam * ty;
+
+                // Resolve pill collision against existing edge labels and nodes
+                for (var chk = 0; chk < 8; chk++) {
+                    var hit = false;
+                    for (var pl = 0; pl < placedPills.length; pl++) {
+                        if (Math.abs(lx - placedPills[pl].x) < 42 && Math.abs(ly - placedPills[pl].y) < 18) {
+                            hit = true;
+                            break;
+                        }
+                    }
+                    for (var nn = 0; nn < nodes.length && !hit; nn++) {
+                        var np = pos[nodes[nn].id];
+                        if (np && Math.abs(lx - np.x) < 44 && Math.abs(ly - np.y) < 42) {
+                            hit = true;
+                        }
+                    }
+                    if (!hit) break;
+                    ly += (curveOffset <= 0 ? -18 : 18);
+                }
+                placedPills.push({ x: lx, y: ly });
+
+                var pathD = 'M ' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1);
+                svgHtml += '<path d="' + pathD + '" fill="none" stroke="' + edgeGlowCol + '" stroke-width="5" filter="url(#beamGlow)" opacity="0.65"/>';
+                svgHtml += '<path d="' + pathD + '" fill="none" stroke="' + edgeCol + '" stroke-width="2.0" marker-end="url(#kgArrow)" opacity="0.92"/>';
+                svgHtml += '<path d="' + pathD + '" fill="none" stroke="' + pulseCol + '" stroke-width="1.4" stroke-dasharray="6 18" opacity="0.85"><animate attributeName="stroke-dashoffset" from="24" to="0" dur="1.5s" repeatCount="indefinite"/></path>';
+                svgHtml += '<rect x="' + (lx - 18).toFixed(1) + '" y="' + (ly - 8.5).toFixed(1) + '" width="36" height="16" rx="4" fill="' + lblBg + '" stroke="' + edgeCol + '" stroke-opacity="0.55"/>';
+                svgHtml += '<text x="' + lx.toFixed(1) + '" y="' + (ly + 2.5).toFixed(1) + '" fill="' + edgeCol + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + ed.weight.toFixed(2) + '</text>';
             }
 
             for (var n = 0; n < nodes.length; n++) {
                 var nd = nodes[n];
                 var p = pos[nd.id];
                 var strokeCol = nd.priority === 'CRITICAL' ? '#ef4444' : (nd.priority === 'HIGH' ? '#f59e0b' : (nd.priority === 'MEDIUM' ? '#3b82f6' : '#10b981'));
-                var fillCol = isLight ? '#ffffff' : (nd.priority === 'CRITICAL' ? '#241117' : (nd.priority === 'HIGH' ? '#241c0d' : '#111827'));
-                svgHtml += '<g style="cursor:pointer;" onclick="inspectKgNode(\'' + nd.id + '\')">';
-                svgHtml += '<circle cx="' + p.x + '" cy="' + p.y + '" r="25" fill="' + fillCol + '" stroke="' + strokeCol + '" stroke-width="2.2"/>';
-                svgHtml += '<text x="' + p.x + '" y="' + (p.y - 2) + '" fill="' + nodeLabelCol + '" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">' + nd.id + '</text>';
-                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 12) + '" fill="' + strokeCol + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + nd.risk_percent + '%</text>';
-                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 40) + '" fill="' + nodeLabelCol + '" font-size="10" font-weight="600" text-anchor="middle">' + escHtml(truncLabel(nd.event_type, 21)) + '</text>';
-                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 53) + '" fill="#64748b" font-family="monospace" font-size="9" text-anchor="middle">' + escHtml(nd.entity) + '</text>';
+                var gradId = isLight ? 'orbLight' : (nd.priority === 'CRITICAL' ? 'orbCrit' : (nd.priority === 'HIGH' ? 'orbHigh' : (nd.priority === 'MEDIUM' ? 'orbMed' : 'orbLow')));
+                var lblText = truncLabel(nd.event_type, 20);
+                svgHtml += '<g class="kg-node-group" onclick="inspectKgNode(\'' + nd.id + '\')">';
+                svgHtml += '<circle cx="' + p.x + '" cy="' + p.y + '" r="31" fill="none" stroke="' + strokeCol + '" stroke-opacity="0.24" stroke-width="1.5"/>';
+                svgHtml += '<circle cx="' + p.x + '" cy="' + p.y + '" r="26" fill="url(#' + gradId + ')" stroke="' + strokeCol + '" stroke-width="2.2" filter="url(#orbShadow)"/>';
+                svgHtml += '<ellipse cx="' + (p.x - 7) + '" cy="' + (p.y - 12) + '" rx="9" ry="4" fill="#ffffff" opacity="' + (isLight ? '0.65' : '0.22') + '" transform="rotate(-22 ' + (p.x - 7) + ' ' + (p.y - 12) + ')"/>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y - 2) + '" fill="' + nodeLabelCol + '" font-family="monospace" font-size="11.5" font-weight="bold" text-anchor="middle">' + escHtml(nd.id) + '</text>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 12) + '" fill="' + (isLight ? strokeCol : '#ffffff') + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + nd.risk_percent + '%</text>';
+                svgHtml += '<rect x="' + (p.x - 72) + '" y="' + (p.y + 33) + '" width="144" height="33" rx="6" fill="' + pillSubBg + '" stroke="' + hdrBorder + '" stroke-opacity="0.75"/>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 46) + '" fill="' + nodeLabelCol + '" font-size="9.8" font-weight="600" text-anchor="middle">' + escHtml(lblText) + '</text>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 59) + '" fill="#94a3b8" font-family="monospace" font-size="8.8" text-anchor="middle">' + escHtml(nd.entity) + '</text>';
                 svgHtml += '</g>';
             }
             svg.innerHTML = svgHtml;
