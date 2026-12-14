@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Phishing URL Detection &amp; Multi-Stage Cyber Threat Correlation</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z' fill='%232563eb'/%3E%3Cpath d='M9 12.2L11 14.2L15.2 9.8' stroke='%23ffffff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -123,48 +124,20 @@
             justify-content: center;
             flex-shrink: 0;
         }
-        .brand-title-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
         .brand-title {
-            font-size: 15px;
+            font-size: 13.5px;
             font-weight: 700;
-            letter-spacing: 0.4px;
+            line-height: 1.28;
+            max-width: 340px;
+            letter-spacing: 0.2px;
             color: var(--text-primary);
         }
-        .env-pill {
-            font-family: var(--mono);
-            font-size: 9.5px;
-            font-weight: 600;
-            padding: 2px 7px;
-            border-radius: 5px;
-            background: var(--accent-soft);
-            color: var(--accent);
-            border: 1px solid rgba(59, 130, 246, 0.25);
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        .brand-meta {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            margin-top: 2px;
-            font-family: var(--mono);
-            font-size: 10px;
-            letter-spacing: 0.4px;
-            color: var(--text-muted);
-        }
-        .pulse-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--emerald);
-            box-shadow: 0 0 0 3px var(--emerald-soft);
-            animation: pulseGlow 2.4s infinite;
-        }
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.45; }
+        .tab-view-active {
+            animation: fadeSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         .nav-right {
@@ -318,14 +291,15 @@
             gap: 7px;
             transition: background-color 0.15s ease, transform 0.1s ease;
         }
-        .btn-primary:hover { background: var(--accent-hover); }
-        .btn-primary:active { transform: translateY(1px); }
+        .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+        .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+        .btn-primary:disabled { opacity: 0.6; cursor: wait; }
         .btn-amber { background: #d97706; }
-        .btn-amber:hover { background: #b45309; }
+        .btn-amber:hover:not(:disabled) { background: #b45309; }
         .btn-emerald { background: #059669; }
-        .btn-emerald:hover { background: #047857; }
+        .btn-emerald:hover:not(:disabled) { background: #047857; }
         .btn-violet { background: #4f46e5; }
-        .btn-violet:hover { background: #4338ca; }
+        .btn-violet:hover:not(:disabled) { background: #4338ca; }
 
         .sample-btns {
             display: flex;
@@ -513,6 +487,10 @@
         .factor-bar-fill {
             height: 100%;
             border-radius: 999px;
+            transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #riskGaugeCircle {
+            transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
         }
         .factor-score {
             background: var(--danger-soft);
@@ -659,7 +637,7 @@
                     </svg>
                 </div>
                 <div>
-                    <div class="brand-title" style="max-width: 330px; font-size: 13.5px; line-height: 1.28;">
+                    <div class="brand-title">
                         Phishing URL Detection &amp; Multi-Stage Cyber Threat Correlation
                     </div>
                 </div>
@@ -1114,8 +1092,7 @@
                             </tr>
                         </thead>
                         <tbody id="batchTableBody">
-                            <tr><td>http://paypal.com/signin</td><td style="color:var(--danger-text); font-weight:700;">Phishing</td><td>99.0%</td><td style="color:var(--text-muted);">0.45 ms</td></tr>
-                            <tr><td>https://google.com</td><td style="color:var(--emerald-text); font-weight:700;">Legitimate</td><td>0.3%</td><td style="color:var(--text-muted);">0.38 ms</td></tr>
+                            <tr><td colspan="4" style="color:var(--text-muted); text-align:center; padding: 18px;">Loading batch telemetry...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1125,11 +1102,41 @@
 
     <script src="cyberguard-engine.js"></script>
     <script>
-        var debounceTimer;
+        var debounceTimer = null;
+        var predictReqSeq = 0;
         var currentKgEvents = null;
         var lastKgNodes = {};
         var lastPredictionData = null;
         var lastCorrelationData = null;
+        var benchmarkLoaded = false;
+        var batchInitialized = false;
+
+        function escHtml(str) {
+            return String(str === undefined || str === null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function truncLabel(str, maxLen) {
+            var s = String(str || '').trim();
+            if (s.length <= maxLen) return s;
+            var cut = s.slice(0, maxLen).replace(/[\s(\-_/:]+$/, '');
+            return cut + '...';
+        }
+
+        function apiJson(url, opts) {
+            return fetch(url, opts).then(function(res) {
+                return res.json().catch(function() { return {}; }).then(function(body) {
+                    if (!res.ok) {
+                        throw new Error((body && (body.error || body.detail)) || ('HTTP ' + res.status));
+                    }
+                    return body;
+                });
+            });
+        }
 
         function toggleTheme() {
             var root = document.documentElement;
@@ -1161,16 +1168,21 @@
                 if (btn) btn.className = 'tab-btn';
             }
             var activeEl = document.getElementById('view-' + tab);
-            if (activeEl) activeEl.className = '';
+            if (activeEl) activeEl.className = 'tab-view-active';
             var activeBtn = document.getElementById('tab-' + tab);
             if (activeBtn) activeBtn.className = 'tab-btn active';
 
-            if (tab === 'benchmark') loadBenchmarkMatrix();
+            if (tab === 'benchmark' && !benchmarkLoaded) loadBenchmarkMatrix();
             if (tab === 'kg' && currentKgEvents === null) loadSampleCorrelation();
             if (tab === 'train') loadDatasetInfo();
+            if (tab === 'batch' && !batchInitialized) {
+                batchInitialized = true;
+                loadDemoBatch();
+            }
         }
 
         function setSample(url) {
+            clearTimeout(debounceTimer);
             document.getElementById('urlInput').value = url;
             analyzeSingleURL();
         }
@@ -1181,7 +1193,8 @@
         }
 
         function onUrlPaste() {
-            setTimeout(analyzeSingleURL, 50);
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(analyzeSingleURL, 40);
         }
 
         function sendInspectedToKg() {
@@ -1189,19 +1202,20 @@
             if (u) {
                 document.getElementById('kgNewUrl').value = u;
             }
-            switchTab('kg');
-            setTimeout(function() {
-                if (currentKgEvents === null) {
-                    fetch('/api/correlate/sample?delta_t_sec=1800&tau_corr=0.35')
-                        .then(function(r) { return r.json(); })
-                        .then(function(data) {
-                            currentKgEvents = data.raw_events || [];
-                            injectCorrelationEvent();
-                        });
-                } else {
-                    injectCorrelationEvent();
-                }
-            }, 60);
+            if (currentKgEvents === null) {
+                switchTab('kg');
+                var dt = parseFloat(document.getElementById('kgDeltaT').value) || 1800;
+                var tau = parseFloat(document.getElementById('kgTau').value) || 0.35;
+                apiJson('/api/correlate/sample?delta_t_sec=' + encodeURIComponent(dt) + '&tau_corr=' + encodeURIComponent(tau))
+                    .then(function(data) {
+                        currentKgEvents = data.raw_events || [];
+                        injectCorrelationEvent();
+                    })
+                    .catch(function(err) { console.error(err); });
+            } else {
+                switchTab('kg');
+                injectCorrelationEvent();
+            }
         }
 
         function renderPredictionResult(data) {
@@ -1261,13 +1275,13 @@
                     var item = riskFactors[i];
                     var score = item.impact_score !== undefined ? item.impact_score : 1.0;
                     var pct = Math.min(100, Math.max(8, (Math.abs(score) / maxAbs) * 100));
-                    rfContainer.innerHTML += '<div class="factor-item"><div class="factor-top"><div><strong>' + item.feature + '</strong> <span style="color:var(--text-dim); font-family:var(--mono); font-size:11px;">(' + item.raw_value + ')</span></div><div class="factor-score">+' + score.toFixed(3) + '</div></div><div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + pct.toFixed(1) + '%; background: #ef4444;"></div></div></div>';
+                    rfContainer.innerHTML += '<div class="factor-item"><div class="factor-top"><div><strong>' + escHtml(item.feature) + '</strong> <span style="color:var(--text-dim); font-family:var(--mono); font-size:11px;">(' + escHtml(item.raw_value) + ')</span></div><div class="factor-score">+' + score.toFixed(3) + '</div></div><div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + pct.toFixed(1) + '%; background: #ef4444;"></div></div></div>';
                 }
                 for (var s = 0; s < Math.min(2, safeFactors.length); s++) {
                     var sf = safeFactors[s];
                     var sScore = sf.impact_score !== undefined ? sf.impact_score : -0.1;
                     var sPct = Math.min(100, Math.max(8, (Math.abs(sScore) / maxAbs) * 100));
-                    rfContainer.innerHTML += '<div class="factor-item"><div class="factor-top"><div><strong>' + sf.feature + '</strong> <span style="color:var(--text-dim); font-family:var(--mono); font-size:11px;">(' + sf.raw_value + ')</span></div><div class="factor-safe">' + sScore.toFixed(3) + '</div></div><div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + sPct.toFixed(1) + '%; background: #10b981;"></div></div></div>';
+                    rfContainer.innerHTML += '<div class="factor-item"><div class="factor-top"><div><strong>' + escHtml(sf.feature) + '</strong> <span style="color:var(--text-dim); font-family:var(--mono); font-size:11px;">(' + escHtml(sf.raw_value) + ')</span></div><div class="factor-safe">' + sScore.toFixed(3) + '</div></div><div class="factor-bar-track"><div class="factor-bar-fill" style="width:' + sPct.toFixed(1) + '%; background: #10b981;"></div></div></div>';
                 }
             }
 
@@ -1278,16 +1292,19 @@
                 var k = keys[j];
                 var val = typeof raw[k] === 'number' && !Number.isInteger(raw[k]) ? raw[k].toFixed(3) : raw[k];
                 var activeCls = (Number(raw[k]) > 0 && k !== 'has_https') ? 'feature-cell active-flag' : 'feature-cell';
-                fGrid.innerHTML += '<div class="' + activeCls + '"><span style="color:var(--text-muted);">' + k + '</span><span style="color:var(--cyan); font-weight:700;">' + val + '</span></div>';
+                fGrid.innerHTML += '<div class="' + activeCls + '"><span style="color:var(--text-muted);">' + escHtml(k) + '</span><span style="color:var(--cyan); font-weight:700;">' + escHtml(val) + '</span></div>';
             }
         }
 
         function analyzeSingleURL() {
             var url = document.getElementById('urlInput').value.trim();
             if (!url) return;
-            fetch('/api/predict?url=' + encodeURIComponent(url))
-                .then(function(res) { return res.json(); })
-                .then(function(data) { renderPredictionResult(data); })
+            var reqId = ++predictReqSeq;
+            apiJson('/api/predict?url=' + encodeURIComponent(url))
+                .then(function(data) {
+                    if (reqId !== predictReqSeq) return;
+                    renderPredictionResult(data);
+                })
                 .catch(function(err) { console.error(err); });
         }
 
@@ -1298,10 +1315,10 @@
                 postCorrelation(currentKgEvents, dt, tau);
                 return;
             }
-            fetch('/api/correlate/sample?delta_t_sec=' + encodeURIComponent(dt) + '&tau_corr=' + encodeURIComponent(tau))
-                .then(function(res) { return res.json(); })
+            apiJson('/api/correlate/sample?delta_t_sec=' + encodeURIComponent(dt) + '&tau_corr=' + encodeURIComponent(tau))
                 .then(function(data) {
                     currentKgEvents = data.raw_events || [];
+                    document.getElementById('kgScenarioMeta').innerText = 'Select any graph node to inspect event telemetry, URL score, and entity edges.';
                     renderKnowledgeGraph(data);
                 })
                 .catch(function(err) { console.error(err); });
@@ -1320,6 +1337,15 @@
             var tau = parseFloat(document.getElementById('kgTau').value) || 0.35;
 
             if (!currentKgEvents) currentKgEvents = [];
+            for (var dup = 0; dup < currentKgEvents.length; dup++) {
+                var existing = currentKgEvents[dup];
+                if ((existing.url || '') === urlVal && existing.entity === entVal && existing.stage === stageVal) {
+                    document.getElementById('kgScenarioMeta').innerText = 'Event already exists in graph as ' + existing.id + ' (skipped duplicate).';
+                    inspectKgNode(existing.id);
+                    return;
+                }
+            }
+
             var maxTs = 0;
             for (var i = 0; i < currentKgEvents.length; i++) {
                 if (currentKgEvents[i].timestamp > maxTs) maxTs = currentKgEvents[i].timestamp;
@@ -1339,16 +1365,16 @@
                 details: urlVal ? ('Ingested URL: ' + urlVal) : ('Manual alert on ' + entVal)
             };
             currentKgEvents.push(ev);
+            document.getElementById('kgScenarioMeta').innerText = 'Ingested ' + newId + ' (' + entVal + ') and recomputed correlations.';
             postCorrelation(currentKgEvents, dt, tau);
         }
 
         function postCorrelation(events, dt, tau) {
-            fetch('/api/correlate', {
+            apiJson('/api/correlate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ events: events, delta_t_sec: dt, tau_corr: tau })
             })
-            .then(function(res) { return res.json(); })
             .then(function(data) { renderKnowledgeGraph(data); })
             .catch(function(err) { console.error(err); });
         }
@@ -1357,8 +1383,8 @@
             var nd = lastKgNodes[nodeId];
             if (!nd) return;
             var box = document.getElementById('kgNodeInspector');
-            var urlTxt = nd.url ? ('<span style="color:var(--cyan);">URL: ' + nd.url + '</span>') : ('<span style="color:var(--text-muted);">' + (nd.details || nd.event_type) + '</span>');
-            box.innerHTML = '<div><strong style="color:var(--text-primary); font-family:var(--mono);">' + nd.id + ' · ' + nd.event_type + '</strong> <span style="color:var(--accent); font-family:var(--mono); font-size:11px;">[' + nd.stage + ']</span><div style="margin-top:4px; font-size:12px;">' + urlTxt + '</div></div><div style="font-family:var(--mono); font-size:11.5px; color:var(--text-secondary);">Entity: <strong>' + nd.entity + '</strong> · Risk R_node: <strong style="color:var(--cyan);">' + nd.risk_score.toFixed(3) + '</strong></div>';
+            var urlTxt = nd.url ? ('<span style="color:var(--cyan);">URL: ' + escHtml(nd.url) + '</span>') : ('<span style="color:var(--text-muted);">' + escHtml(nd.details || nd.event_type) + '</span>');
+            box.innerHTML = '<div><strong style="color:var(--text-primary); font-family:var(--mono);">' + escHtml(nd.id + ' · ' + nd.event_type) + '</strong> <span style="color:var(--accent); font-family:var(--mono); font-size:11px;">[' + escHtml(nd.stage) + ']</span><div style="margin-top:4px; font-size:12px;">' + urlTxt + '</div></div><div style="font-family:var(--mono); font-size:11.5px; color:var(--text-secondary);">Entity: <strong>' + escHtml(nd.entity) + '</strong> · Risk R_node: <strong style="color:var(--cyan);">' + nd.risk_score.toFixed(3) + '</strong></div>';
         }
 
         function renderKnowledgeGraph(data) {
@@ -1455,8 +1481,8 @@
                 svgHtml += '<circle cx="' + p.x + '" cy="' + p.y + '" r="25" fill="' + fillCol + '" stroke="' + strokeCol + '" stroke-width="2.2"/>';
                 svgHtml += '<text x="' + p.x + '" y="' + (p.y - 2) + '" fill="' + nodeLabelCol + '" font-family="monospace" font-size="11" font-weight="bold" text-anchor="middle">' + nd.id + '</text>';
                 svgHtml += '<text x="' + p.x + '" y="' + (p.y + 12) + '" fill="' + strokeCol + '" font-family="monospace" font-size="9.5" font-weight="bold" text-anchor="middle">' + nd.risk_percent + '%</text>';
-                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 40) + '" fill="' + nodeLabelCol + '" font-size="10" font-weight="600" text-anchor="middle">' + nd.event_type.slice(0, 22) + '</text>';
-                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 53) + '" fill="#64748b" font-family="monospace" font-size="9" text-anchor="middle">' + nd.entity + '</text>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 40) + '" fill="' + nodeLabelCol + '" font-size="10" font-weight="600" text-anchor="middle">' + escHtml(truncLabel(nd.event_type, 21)) + '</text>';
+                svgHtml += '<text x="' + p.x + '" y="' + (p.y + 53) + '" fill="#64748b" font-family="monospace" font-size="9" text-anchor="middle">' + escHtml(nd.entity) + '</text>';
                 svgHtml += '</g>';
             }
             svg.innerHTML = svgHtml;
@@ -1471,18 +1497,17 @@
             for (var r = 0; r < ranked.length; r++) {
                 var rn = ranked[r];
                 var pClass = rn.priority === 'CRITICAL' ? 'badge-crit' : (rn.priority === 'HIGH' ? 'badge-high' : 'badge-low');
-                var desc = rn.url ? (rn.event_type + '<br><span style="color:var(--text-dim);font-size:10px;">' + rn.url.slice(0, 52) + '</span>') : rn.event_type;
-                tbody.innerHTML += '<tr><td><strong style="color:var(--cyan);">' + rn.id + '</strong></td><td>' + rn.time_label + '</td><td>' + desc + '</td><td>' + rn.stage + '</td><td>' + rn.entity + '</td><td>' + (rn.threat_prob * 100).toFixed(1) + '%</td><td>' + rn.betweenness_centrality.toFixed(3) + '</td><td><strong>' + rn.risk_score.toFixed(3) + '</strong></td><td><span class="' + pClass + '">' + rn.priority + '</span></td></tr>';
+                var desc = rn.url ? (escHtml(rn.event_type) + '<br><span style="color:var(--text-dim);font-size:10px;">' + escHtml(truncLabel(rn.url, 52)) + '</span>') : escHtml(rn.event_type);
+                tbody.innerHTML += '<tr><td><strong style="color:var(--cyan);">' + escHtml(rn.id) + '</strong></td><td>' + escHtml(rn.time_label) + '</td><td>' + desc + '</td><td>' + escHtml(rn.stage) + '</td><td>' + escHtml(rn.entity) + '</td><td>' + (rn.threat_prob * 100).toFixed(1) + '%</td><td>' + rn.betweenness_centrality.toFixed(3) + '</td><td><strong>' + rn.risk_score.toFixed(3) + '</strong></td><td><span class="' + pClass + '">' + escHtml(rn.priority) + '</span></td></tr>';
             }
         }
 
         function runAttackSimulation() {
             var url = document.getElementById('simUrl').value.trim();
             var attack = document.getElementById('simAttack').value;
-            if (!url) return alert('Enter a valid URL');
+            if (!url) return;
 
-            fetch('/api/robustness-simulate?url=' + encodeURIComponent(url) + '&attack_type=' + encodeURIComponent(attack))
-                .then(function(res) { return res.json(); })
+            apiJson('/api/robustness-simulate?url=' + encodeURIComponent(url) + '&attack_type=' + encodeURIComponent(attack))
                 .then(function(data) {
                     document.getElementById('simResultContainer').className = 'card';
                     document.getElementById('origUrlText').innerText = data.original_url;
@@ -1506,9 +1531,9 @@
         }
 
         function loadBenchmarkMatrix() {
-            fetch('/api/benchmark-matrix')
-                .then(function(res) { return res.json(); })
+            apiJson('/api/benchmark-matrix')
                 .then(function(data) {
+                    benchmarkLoaded = true;
                     var tbody = document.getElementById('benchmarkTableBody');
                     tbody.innerHTML = '';
                     var models = data.models || [];
@@ -1517,13 +1542,14 @@
                     for (var i = 0; i < models.length; i++) {
                         var m = models[i];
                         var isBest = m.Model === best;
-                        tbody.innerHTML += '<tr class="' + (isBest ? 'best-row' : '') + '"><td>' + m.Model + (isBest ? ' (Active)' : '') + '</td><td>' + (m.Accuracy * 100).toFixed(2) + '%</td><td>' + (m['F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD Accuracy'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD F1-Score'] * 100).toFixed(2) + '%</td><td>' + m['Latency (ms)'].toFixed(4) + ' ms</td><td>' + m['Model Size (KB)'] + ' KB</td></tr>';
+                        tbody.innerHTML += '<tr class="' + (isBest ? 'best-row' : '') + '"><td>' + escHtml(m.Model) + (isBest ? ' (Active)' : '') + '</td><td>' + (m.Accuracy * 100).toFixed(2) + '%</td><td>' + (m['F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD Accuracy'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD F1-Score'] * 100).toFixed(2) + '%</td><td>' + m['Latency (ms)'].toFixed(4) + ' ms</td><td>' + escHtml(m['Model Size (KB)']) + ' KB</td></tr>';
                     }
                 })
                 .catch(function(err) { console.error(err); });
         }
 
         function loadDemoBatch() {
+            batchInitialized = true;
             document.getElementById('batchTextarea').value = [
                 'http://paypal.com.verify-account.suspicious-domain.xyz/login',
                 'https://icici-kyc-update-alert.vercel.app/login',
@@ -1537,40 +1563,44 @@
         function runBatchScan() {
             var text = document.getElementById('batchTextarea').value;
             var lines = text.split(String.fromCharCode(10));
+            var seen = {};
             var urls = [];
             for (var i = 0; i < lines.length; i++) {
-                if (lines[i].trim()) urls.push(lines[i].trim());
+                var u = lines[i].trim();
+                if (u && !seen[u]) {
+                    seen[u] = true;
+                    urls.push(u);
+                }
             }
-            if (urls.length === 0) return alert('Enter at least one URL');
+            if (urls.length === 0) return;
 
             document.getElementById('batchResultsContainer').className = 'card';
             var tbody = document.getElementById('batchTableBody');
-            tbody.innerHTML = '';
+            tbody.innerHTML = '<tr><td colspan="4" style="color:var(--text-muted); text-align:center; padding:16px;">Scanning ' + urls.length + ' unique URLs...</td></tr>';
 
-            fetch('/api/batch-predict', {
+            apiJson('/api/batch-predict', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ urls: urls })
             })
-            .then(function(res) { return res.json(); })
             .then(function(data) {
                 var list = data.results || [];
+                tbody.innerHTML = '';
                 for (var k = 0; k < list.length; k++) {
                     var item = list[k];
                     var isPhish = item.prediction === 'Phishing';
-                    tbody.innerHTML += '<tr><td>' + item.url + '</td><td style="color:' + (isPhish ? 'var(--danger-text)' : 'var(--emerald-text)') + '; font-weight:700;">' + item.prediction + '</td><td>' + item.phishing_probability + '%</td><td style="color:var(--text-muted);">' + item.latency_ms + ' ms</td></tr>';
+                    tbody.innerHTML += '<tr><td>' + escHtml(item.url) + '</td><td style="color:' + (isPhish ? 'var(--danger-text)' : 'var(--emerald-text)') + '; font-weight:700;">' + escHtml(item.prediction) + '</td><td>' + item.phishing_probability + '%</td><td style="color:var(--text-muted);">' + item.latency_ms + ' ms</td></tr>';
                 }
             })
-            .catch(function(err) { console.error(err); });
+            .catch(function(err) {
+                tbody.innerHTML = '<tr><td colspan="4" style="color:var(--danger-text); text-align:center; padding:16px;">Batch scan error: ' + escHtml(err.message) + '</td></tr>';
+            });
         }
 
         function loadDatasetInfo() {
-            fetch('/api/dataset/info')
-                .then(function(res) { return res.json(); })
+            apiJson('/api/dataset/info')
                 .then(function(info) {
                     document.getElementById('trainActiveModel').innerText = info.active_model + ' (' + info.model_size_kb + ' KB)';
-                    var navEl = document.getElementById('navModelStatus');
-                    if (navEl) navEl.innerText = 'ENGINE ONLINE · ' + info.active_model.toUpperCase() + ' · 26 FEATURES';
                 })
                 .catch(function(err) { console.error(err); });
         }
@@ -1592,8 +1622,6 @@
             document.getElementById('trainActiveModel').innerText = report.best_model;
             document.getElementById('trainSampleCount').innerText = (ds.total_samples || 0).toLocaleString();
             document.getElementById('trainElapsed').innerText = (report.training_time_sec || 0) + ' s';
-            var navEl = document.getElementById('navModelStatus');
-            if (navEl) navEl.innerText = 'ENGINE ONLINE · ' + report.best_model.toUpperCase() + ' · 26 FEATURES';
 
             var models = report.models || [];
             var bestOod = 0;
@@ -1603,10 +1631,11 @@
                 var m = models[i];
                 if (m['OOD Accuracy'] > bestOod) bestOod = m['OOD Accuracy'];
                 var isBest = m.Model === report.best_model;
-                tbody.innerHTML += '<tr class="' + (isBest ? 'best-row' : '') + '"><td>' + m.Model + (isBest ? ' (Active)' : '') + '</td><td>' + (m.Accuracy * 100).toFixed(2) + '%</td><td>' + (m.Precision * 100).toFixed(2) + '%</td><td>' + (m.Recall * 100).toFixed(2) + '%</td><td>' + (m['F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD Accuracy'] * 100).toFixed(2) + '%</td><td>' + m['Latency (ms)'].toFixed(4) + ' ms</td><td>' + m['Model Size (KB)'] + ' KB</td></tr>';
+                tbody.innerHTML += '<tr class="' + (isBest ? 'best-row' : '') + '"><td>' + escHtml(m.Model) + (isBest ? ' (Active)' : '') + '</td><td>' + (m.Accuracy * 100).toFixed(2) + '%</td><td>' + (m.Precision * 100).toFixed(2) + '%</td><td>' + (m.Recall * 100).toFixed(2) + '%</td><td>' + (m['F1-Score'] * 100).toFixed(2) + '%</td><td style="color:var(--cyan);">' + (m['OOD Accuracy'] * 100).toFixed(2) + '%</td><td>' + m['Latency (ms)'].toFixed(4) + ' ms</td><td>' + escHtml(m['Model Size (KB)']) + ' KB</td></tr>';
             }
             document.getElementById('trainBestOod').innerText = (bestOod * 100).toFixed(2) + '%';
             showTrainBanner('Training complete in ' + report.training_time_sec + 's. Active model updated to: ' + report.best_model + ' (' + ds.phishing_samples + ' phishing / ' + ds.legitimate_samples + ' legitimate).', false);
+            benchmarkLoaded = false;
             loadBenchmarkMatrix();
         }
 
