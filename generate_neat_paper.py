@@ -710,7 +710,7 @@ def build_paper():
     </div>
 
     <div class="abstract-box">
-        <span class="abstract-title">Abstract—</span>Network intrusions typically develop over several stages: an attacker scans public hosts, tricks an employee with a phishing link, steals account credentials, escalates host privileges, moves laterally to internal servers, and extracts files. Most SIEM dashboards log each warning as a standalone alert, leaving analysts to manually stitch incidents together. At the same time, URL filters that issue live WHOIS or DNS queries add multi-second latency per lookup and miss disposable phishing domains that stay online briefly. We built an end-to-end Phishing URL Detection and Multi-Stage Cyber Threat Correlation System to run entirely in memory on raw URL strings and timestamped logs. A pure-Python extractor pulls 26 lexical counts, host flags, path cues, and Shannon entropy with zero outbound requests. On a controlled template dataset (10,000 samples evaluated against 1,000 unseen templates), Gaussian Naive Bayes reaches 100.00% out-of-distribution (OOD) accuracy in 0.0008 ms per URL. When evaluated on a 10,080-URL mixed corpus tested against 300 live OpenPhish links, a depth-bounded Random Forest hits 99.72% in-distribution accuracy and 90.00% OOD detection over HTTPS cloud-hosted phishing pages. Each prediction combines corpus-wide Gini importances with a fast leave-one-out log-odds explanation per feature. Downstream alerts feed a sliding-window correlation graph scored using Brandes centrality and MITRE ATT&amp;CK stage weights, raising simulated stage detection from 58.9%–81.0% to 96.8%–99.5%. Five-tactic perturbation tests identify where un-augmented lexical models fail under heavy query-string injection.
+        <span class="abstract-title">Abstract—</span>Most real-world breaches take multiple steps instead of happening in one shot. An attacker scans exposed services, tricks an employee with a fake link, steals a password, elevates host permissions, pivots across internal servers, and copies sensitive data out. Standard SIEM dashboards miss that story because each alert lands on its own separate row. Security analysts then spend hours tracing IP addresses and timestamps by hand. URL scanners that wait for live WHOIS records or DNS answers make things worse: lookups stall for seconds per link, and short-lived phishing hosts often vanish before checks finish. In this work, we put zero-dependency URL scoring and multi-stage alert correlation inside one Python system. A pure-Python parser pulls 26 lexical counts, host flags, path cues, and Shannon entropy straight from raw URL text with no outbound network requests. On a controlled template dataset (10,000 samples evaluated against 1,000 unseen templates), Gaussian Naive Bayes reaches 100.00% out-of-distribution (OOD) accuracy in 0.0008 ms per URL. Things flip on real web traffic. Tested across a 10,080-URL mixed corpus against 300 live OpenPhish links, a depth-bounded Random Forest hits 99.72% in-distribution accuracy and catches 90.00% of unseen OpenPhish pages even on HTTPS cloud hosts. To make scores actionable, we pair corpus-wide Gini weights with fast leave-one-out log-odds deltas per feature. Downstream warnings flow into a sliding-window graph ranked by Brandes centrality and MITRE ATT&amp;CK stage weights. On simulated attack traces, chain linking lifts stage detection from 58.9%–81.0% up to 96.8%–99.5%. Finally, five-tactic mutation tests expose where un-augmented lexical models fail under heavy query-string padding.
         <div class="keywords-row">
             <span class="keywords-title">Index Terms—</span>Phishing URL Detection, Multi-Stage Attack Correlation, Explainable AI, SHAP, Knowledge Graph, Zero-Day Generalization, Security Event Correlation, Intrusion Detection.
         </div>
@@ -718,15 +718,15 @@ def build_paper():
 
     <div class="two-column">
         <h2>I. Introduction</h2>
-        <p>Cloud identity portals, web administration consoles, and public APIs expose more endpoints outside the corporate firewall. Persistent attackers usually probe these services in sequence. They scan open hosts, phish for employee credentials, escalate local permissions, pivot across internal machines, map shared directories, and copy sensitive archives out of the network [1].</p>
-        <p>Phishing links remain the main entry point across that perimeter. Attackers register lookalike domains, chain subdomains, mask targets behind link shorteners, or upload spoofed login forms to serverless hosts such as <code>.vercel.app</code> and <code>.pages.dev</code>. Many of these domains stay up for only a few hours, so static denylists miss early clicks.</p>
-        <p>SIEM and IDS consoles add a separate bottleneck inside Security Operations Centers (SOCs) because every detector reports events in isolation [2]. An external port sweep, a phishing click, and an unusual <code>sudo</code> command on a laptop arrive as three unrelated alerts. Analysts must trace timestamps and hostnames across noisy log tables by hand [3].</p>
-        <p>Live URL enrichment creates a further delay. Scanners that wait on WHOIS lookups, active DNS queries, or headless browsers take seconds per link and fail once disposable hosts go offline. We implemented a single Python service around four components that run locally without external network calls:</p>
+        <p>Cloud login portals, browser admin consoles, and public APIs open up fast workflows for staff, yet they give attackers plenty to poke at. Serious intruders rarely rely on one lucky click. They move step by step: scan public ports, phish an account login, raise local permissions, hop to nearby servers, map file shares, and pull archives out [1].</p>
+        <p>Spoofed links remain the easiest door through that perimeter. Phishing crews buy lookalike domains, stack deep subdomains, hide targets behind link shorteners, or drop fake sign-in forms onto trusted hosts such as <code>.vercel.app</code> and <code>.pages.dev</code>. Because disposable sites often go dark within hours, static blocklists arrive too late.</p>
+        <p>Once an alert fires, SOC teams run into a second snag inside SIEM and IDS consoles [2]. Tools log raw events without context. A port sweep at the firewall, a clicked phishing URL, and an odd <code>sudo</code> call on a workstation show up as three disconnected rows. Staff must tie those clues together manually across noisy tables [3].</p>
+        <p>External enrichment slows triage down as well. Filters that issue live WHOIS requests, active DNS queries, or headless browser renders stall for seconds per URL and fail if the scam domain already went offline. Our Python platform skips external lookups and ties four modules into one service:</p>
         <ul>
-            <li>A 26-feature URL parser that computes character counts, protocol flags, path-spoofing markers, and Shannon entropy directly from raw input strings in sub-millisecond time.</li>
-            <li>A dual-regime benchmark testing six classifiers across both controlled lexical templates and a 10,080-URL mixed corpus evaluated on 300 unseen OpenPhish links, documenting when OOD performance flips under live HTTPS cloud hosting.</li>
-            <li>Directional feature attribution joining corpus-wide tree split counts with per-URL leave-one-out log-odds deltas, keeping protective signals negative instead of reporting positive risk for HTTPS URLs.</li>
-            <li>A temporal Knowledge Graph using exponential time decay and Brandes centrality inside a Dockerized FastAPI web console with CSV upload retraining and five-tactic mutation stress tests.</li>
+            <li>We extract 26 character counts, host flags, path hints, and Shannon entropy straight from raw URL strings in under a millisecond with no network requests.</li>
+            <li>We benchmark six classifiers on both synthetic lexical templates and a 10,080-URL mixed corpus tested against 300 unseen OpenPhish links, tracking why the best model changes on HTTPS cloud hosts.</li>
+            <li>We mix corpus-level tree split weights with signed leave-one-out log-odds deltas per alert so safe signals keep negative scores instead of marking HTTPS URLs risky.</li>
+            <li>We connect related warnings inside a sliding-window Knowledge Graph scored with Brandes centrality inside a Dockerized FastAPI UI that supports CSV upload retraining and five-tactic mutation audits.</li>
         </ul>
 
         <figure>
@@ -735,16 +735,16 @@ def build_paper():
         </figure>
 
         <h2>II. Literature Review &amp; Related Work</h2>
-        <p>Prior work falls into three areas: string-only URL classification, log-level event correlation, and graph-based attack explanation.</p>
+        <p>Our implementation borrows ideas from string-based URL classification, SIEM log correlation, and graph-based attack reconstruction.</p>
 
         <h3>A. Feature-Based URL Phishing Detection</h3>
-        <p>Sahingoz et al. (2019) showed that character and word statistics extracted directly from URL strings classify phishing sites quickly without DNS or WHOIS queries [1]. In their benchmark of seven models, string features beat DOM crawlers in throughput. Decision trees trained on narrow URL sets still memorize fixed string thresholds, so recall drops when campaigns switch templates or run on HTTPS cloud providers. Binary URL classifiers also emit per-link labels without linking later host activity.</p>
+        <p>Sahingoz et al. (2019) proved that character and word counts read straight from URL text catch phishing sites in real time with no DNS or WHOIS delays [1]. Across seven tested models, their lexical pipeline beat full-page DOM crawlers by a wide gap. Decision trees trained on narrow URL templates still have a flaw: they memorize exact string cutoffs, so recall plunges once campaigns move onto HTTPS cloud hosts or switch URL patterns. Standalone filters also quit after returning one binary label and ignore what happens on the host next.</p>
 
         <h3>B. Security Event Log Correlation</h3>
-        <p>Kotenko et al. (2022) reviewed event correlation techniques across static rules, similarity clustering, and probabilistic scoring, noting that throughput falls under heavy alert floods [2]. Shaukat et al. (2026) used machine learning to link heterogeneous logs into multi-step attack sequences [3]. Earlier SIEM work by Fedorchenko et al. (2016) connected multi-tier events into intrusion paths when alerts shared hosts or user accounts within tight time windows [4], [5].</p>
+        <p>Kotenko et al. (2022) compared rule engines, similarity clustering, and probabilistic log linkers, pointing out severe throughput drops under noisy alert floods [2]. Shaukat et al. (2026) used machine learning over mixed telemetry to piece multi-step attacks back together [3]. Earlier SIEM pipelines by Fedorchenko et al. (2016) recovered hidden intrusion paths whenever separate logs shared hosts or user accounts within close timestamps [4], [5].</p>
 
         <h3>C. Explainable AI, Threat Graphs &amp; 2025–2026 Advances</h3>
-        <p>Koo et al. (2022) built ML attack graphs to score vulnerable paths [6], while Mishra et al. (2022) designed multi-graph layouts for tracking staged intrusions [7]. For cyber threat intelligence parsing, Li et al. (2021) converted text reports into MITRE ATT&amp;CK graphs in <em>AttacKG</em> [8], Gilliard et al. (2024) applied graph reasoning to online intrusion detection [9], and Xiang et al. (2025) reconstructed multi-step attacks with threat knowledge graphs [12]. On feature attribution, Lundberg and Lee (2017) introduced Shapley additive explanations (SHAP) [10]. Newer phishing systems such as <em>EXPLICATE</em> (Lim et al., 2025) [11] and MCP-enabled heterogeneous models (Dora et al., 2026) [13] explain individual URL verdicts with SHAP or LLMs but stop short of correlating downstream host logs. Correlation frameworks [3], [12] assume upstream alerts already exist and omit DNS-free URL scoring, feed-switching OOD benchmarks, and evasion testing. Our codebase connects all four functions inside one deployment (Table I).</p>
+        <p>Koo et al. (2022) built ML attack graphs to score exposed paths [6]. Mishra et al. (2022) stacked multi-graph views to show multi-stage risk [7]. In threat intelligence parsing, Li et al. (2021) extracted MITRE ATT&amp;CK graphs from reports via <em>AttacKG</em> [8], Gilliard et al. (2024) reasoned over live graphs for detection [9], and Xiang et al. (2025) tracked multi-step intrusions with threat knowledge graphs [12]. For feature credit, Lundberg and Lee (2017) introduced Shapley additive explanations (SHAP) [10]. Newer phishing tools such as <em>EXPLICATE</em> (Lim et al., 2025) [11] and MCP-backed heterogeneous classifiers (Dora et al., 2026) [13] explain single-URL verdicts with SHAP or LLMs, yet leave alerts unlinked to host telemetry. Conversely, graph correlation frameworks [3], [12] expect alerts upfront without DNS-free URL scoring, feed-switching OOD checks, or evasion testing. Table I summarizes how our codebase combines these pieces.</p>
 
         <div class="table-block">
             <div class="table-caption">TABLE I<br>Summary of Related Literature and Research Gaps</div>
@@ -802,18 +802,18 @@ def build_paper():
         </div>
 
         <h2>III. Proposed Mathematical Formulations &amp; Methodology</h2>
-        <p>Incoming events pass through four sequential modules (Fig. 1): string parsing into 26 features, classifier scoring, directional log-odds attribution, and temporal graph correlation.</p>
+        <p>Each event moves through four stages (Fig. 1): 26-feature URL parsing, supervised classification, signed log-odds scoring, and time-window graph linking.</p>
 
         <h3>A. Feature Engineering &amp; Shannon Entropy Model</h3>
-        <p>The parser strips malformed delimiters from each raw URL and separates its scheme, network location, subdomains, path, and query string. Random characters from obfuscated payloads and domain generation algorithms (DGAs) raise Shannon Entropy <i>H</i>(<i>U</i>):</p>
+        <p>First, the extractor strips broken delimiters from each URL and breaks it into scheme, network location, subdomains, path, and query tokens. Obfuscated payloads and domain generation algorithms (DGAs) tend to pack random characters into strings, which drives up Shannon Entropy <i>H</i>(<i>U</i>):</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq1_svg}</div>
             <div class="eq-label">(1)</div>
         </div>
 
-        <p class="no-indent">Here <i>c<sub>i</sub></i> iterates over the <i>K</i> distinct symbols appearing in URL <i>U</i>, and <i>p</i>(<i>c<sub>i</sub></i>) denotes each symbol's observed frequency. Established domains repeat common syllables with lower entropy, whereas generated phishing hostnames scatter characters and increase <i>H</i>(<i>U</i>).</p>
-        <p>The extractor returns 26 real features <b>X</b> &isin; &#8477;<sup>26</sup> covering character counts, host and protocol flags, entropy, and path-spoofing cues (Table II). To reduce false alarms on standard login pages, non-IP hosts with zero or one subdomain skip keyword matching in the hostname and check only the path and query segments.</p>
+        <p class="no-indent">Symbol <i>c<sub>i</sub></i> steps through the <i>K</i> distinct characters inside URL <i>U</i> with frequency <i>p</i>(<i>c<sub>i</sub></i>). Normal domains repeat ordinary words and hold low entropy. Generated scam hosts scatter characters widely and push <i>H</i>(<i>U</i>) up.</p>
+        <p>In total, our parser builds 26 numeric features <b>X</b> &isin; &#8477;<sup>26</sup> (Table II). One small rule avoids false positives on normal login pages. If a non-IP hostname uses zero or one subdomain, keyword scanning skips the domain name and inspects only the path and query tail.</p>
 
         <div class="table-block">
             <div class="table-caption">TABLE II<br>Taxonomy of Extracted 26-Vector URL Features</div>
@@ -856,21 +856,21 @@ def build_paper():
         </div>
 
         <h3>B. Classification Models &amp; Generalization Criterion</h3>
-        <p>Each feature vector is standardized using training-fold z-scores (<code>StandardScaler</code>) so validation examples do not influence scaling parameters. Logistic Regression maps vector <b>X</b> = [<i>x</i><sub>1</sub>, &hellip;, <i>x</i><sub>26</sub>]<sup>T</sup> to phishing probability <i>P</i>(<i>Y</i> = 1 | <b>X</b>) via the sigmoid function:</p>
+        <p>Every feature column gets standardized with training-fold z-scores (<code>StandardScaler</code>). Validation data never touches those scaling stats. Logistic Regression maps vector <b>X</b> = [<i>x</i><sub>1</sub>, &hellip;, <i>x</i><sub>26</sub>]<sup>T</sup> into phishing probability <i>P</i>(<i>Y</i> = 1 | <b>X</b>):</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq2_svg}</div>
             <div class="eq-label">(2)</div>
         </div>
 
-        <p class="no-indent">Parameter &beta;<sub>0</sub> is the intercept and <i>w<sub>j</sub></i> weights each standardized column <i>x<sub>j</sub></i>. We also train depth-12 Decision Trees, 100-tree depth-15 Random Forest and Extra Trees models, calibrated Linear SVM, and Gaussian Naive Bayes (NB). Gaussian NB models class likelihoods with univariate normal densities:</p>
+        <p class="no-indent">Here &beta;<sub>0</sub> is the bias intercept and weights <i>w<sub>j</sub></i> scale each standardized column <i>x<sub>j</sub></i>. Next to Logistic Regression, we run five models: depth-12 Decision Trees, 100-tree depth-15 Random Forest and Extra Trees, calibrated Linear SVM, and Gaussian Naive Bayes (NB). Gaussian NB models class likelihoods through smooth normal curves:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq3_svg}</div>
             <div class="eq-label">(3)</div>
         </div>
 
-        <p class="no-indent">Terms &mu;<sub><i>y,j</i></sub> and &sigma;<sub><i>y,j</i></sub><sup>2</sup> represent the mean and variance of standardized feature <i>x<sub>j</sub></i> in class <i>y</i> &isin; {{0, 1}}. Continuous Gaussian curves keep the classifier from memorizing rigid lexical splits when phishing templates shift, whereas Random Forest captures multi-feature interactions across mixed HTTPS cloud links. Model selection uses composite score <i>S</i><sub>comp</sub> to weight held-out OOD generalization:</p>
+        <p class="no-indent">Values &mu;<sub><i>y,j</i></sub> and &sigma;<sub><i>y,j</i></sub><sup>2</sup> hold the mean and variance of standardized feature <i>x<sub>j</sub></i> inside class <i>y</i> &isin; {{0, 1}}. Smooth normal densities stop Gaussian NB from locking onto rigid cutoffs when lexical patterns shift. Random Forest behaves differently and picks up coupled signals across mixed HTTPS cloud links. Model selection uses composite rank <i>S</i><sub>comp</sub> so held-out OOD scores carry the most weight:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq4_svg}</div>
@@ -878,7 +878,7 @@ def build_paper():
         </div>
 
         <h3>C. Classification Evaluation Metrics</h3>
-        <p>Models are compared on both in-distribution splits and OOD threat feeds across five binary metrics: Accuracy, Precision, Recall, <i>F</i><sub>1</sub>, and ROC-AUC:</p>
+        <p>We score all six classifiers on both in-sample splits and OOD threat feeds with Accuracy, Precision, Recall, <i>F</i><sub>1</sub>, and ROC-AUC:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq5_svg}</div>
@@ -894,25 +894,25 @@ def build_paper():
             <figcaption>Fig. 2. In-distribution accuracy versus captured OOD template generalization across six classifiers.</figcaption>
         </figure>
 
-        <p>On narrow lexical datasets, Gaussian NB retains 100.00% accuracy on unseen phishing templates, whereas tree ensembles trained without diverse web examples memorize tight feature bounds and lose accuracy out of sample (Fig. 2).</p>
+        <p>On narrow template sets, Gaussian NB hits 100.00% on unseen phishing URLs. Without broad web samples during training, tree ensembles hug tight string thresholds too closely and drop on OOD links (Fig. 2).</p>
 
         <h3>D. Explainable AI (XAI) &amp; Directional Log-Odds Ablation</h3>
-        <p>Analysts rarely act on an un-annotated probability score alone. Feature attribution can be defined through Shapley values [10]:</p>
+        <p>A bare probability number rarely tells an analyst enough to block traffic. Shapley values frame feature credit fairly [10]:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq7_svg}</div>
             <div class="eq-label">(7)</div>
         </div>
 
-        <p class="no-indent">Here <i>F</i> contains all 26 features, <i>S</i> is any subset excluding index <i>i</i>, and <i>f<sub>x</sub></i>(<i>S</i>) is the expected prediction conditioned on <i>S</i>. Exact Shapley enumeration requires 2<sup>26</sup> coalitions and is too slow for synchronous API responses. Across the deployed Random Forest (Fig. 3), five features carry the largest global Gini split shares: <code>query_length</code> (12.02%), <code>num_suspicious_words</code> (10.50%), <code>has_https</code> (9.79%), <code>num_question_marks</code> (8.60%), and <code>digit_ratio</code> (8.30%).</p>
-        <p>Raw Gini shares carry no sign, so multiplying a positive importance weight by a scaled binary flag can mislabel HTTPS protection as phishing risk. Linear models supply exact signed terms <i>w<sub>i</sub>x<sub>i</sub></i>. For tree models and Gaussian NB, the engine runs one vectorized leave-one-out batch in log-odds space:</p>
+        <p class="no-indent">Set <i>F</i> holds all 26 columns, <i>S</i> is any subset missing feature <i>i</i>, and <i>f<sub>x</sub></i>(<i>S</i>) returns expected model score conditioned on <i>S</i>. Checking all 2<sup>26</sup> coalitions is far too slow for live API calls. On our deployed Random Forest (Fig. 3), five attributes account for most global Gini splits: <code>query_length</code> (12.02%), <code>num_suspicious_words</code> (10.50%), <code>has_https</code> (9.79%), <code>num_question_marks</code> (8.60%), and <code>digit_ratio</code> (8.30%).</p>
+        <p>Gini splits carry no sign, though. Multiplying an always-positive weight by a scaled binary flag can accidentally label HTTPS itself as risk. Linear models give signed terms <i>w<sub>i</sub>x<sub>i</sub></i> directly. For trees and Gaussian NB, the backend batches a vectorized leave-one-out check in log-odds space:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq8_svg}</div>
             <div class="eq-label">(8)</div>
         </div>
 
-        <p class="no-indent">Masking vector <b>x</b><sub>&#8726;<i>i</i></sub> resets feature <i>i</i> to its centered training mean 0. Positive deltas push toward phishing and negative values indicate protective cues. For <code>paypal.com.verify-billing-account.suspicious-domain.top/signin?secure=1</code>, the classifier outputs 75.0% risk led by <code>num_hyphens</code> (+0.390), <code>num_suspicious_words</code> (+0.345), and <code>url_length</code> (+0.203), offset partly by <code>query_length</code> (&minus;0.717).</p>
+        <p class="no-indent">Masked vector <b>x</b><sub>&#8726;<i>i</i></sub> resets feature <i>i</i> back to training mean 0. Positive deltas push toward phishing and negative numbers show safe traits. On <code>paypal.com.verify-billing-account.suspicious-domain.top/signin?secure=1</code>, the model predicts 75.0% risk led by <code>num_hyphens</code> (+0.390), <code>num_suspicious_words</code> (+0.345), and <code>url_length</code> (+0.203), partly balanced by <code>query_length</code> (&minus;0.717).</p>
 
         <figure>
             <img class="fig-img" src="{b64_fig3}" alt="Global Feature Importance">
@@ -920,24 +920,24 @@ def build_paper():
         </figure>
 
         <h3>E. Multi-Stage Sliding Temporal Window Correlation Model</h3>
-        <p>Incoming URL warnings, authentication logs, firewall drops, and privilege events share a normalized tuple <i>e<sub>i</sub></i> = (<i>t<sub>i</sub></i>, entity<sub><i>i</i></sub>, stage<sub><i>i</i></sub>, <i>P<sub>i</sub></i>). Event pairs (<i>e<sub>i</sub></i>, <i>e<sub>j</sub></i>) inside sliding window &Delta;<i>t</i> receive a time-decay score gated by entity equality &#120128;:</p>
+        <p>URL alerts, login records, firewall blocks, and privilege warnings map onto one event tuple <i>e<sub>i</sub></i> = (<i>t<sub>i</sub></i>, entity<sub><i>i</i></sub>, stage<sub><i>i</i></sub>, <i>P<sub>i</sub></i>). Pairs (<i>e<sub>i</sub></i>, <i>e<sub>j</sub></i>) inside sliding window &Delta;<i>t</i> receive a decay weight gated by entity equality &#120128;:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq9_svg}</div>
             <div class="eq-label">(9)</div>
         </div>
 
-        <p class="no-indent">Indicator &#120128;(entity<sub><i>i</i></sub> = entity<sub><i>j</i></sub>) equals 1 when two events share an IP address, username, host ID, or domain, and 0 otherwise. Pairs at or above threshold &tau;<sub>corr</sub> add directed edges across MITRE ATT&amp;CK stages in the Knowledge Graph.</p>
+        <p class="no-indent">Function &#120128;(entity<sub><i>i</i></sub> = entity<sub><i>j</i></sub>) outputs 1 if both alerts touch the same IP address, username, host ID, or domain, and 0 otherwise. Pairs at or above threshold &tau;<sub>corr</sub> add directed transitions linking MITRE ATT&amp;CK phases inside the Knowledge Graph.</p>
 
         <h3>F. Knowledge Graph Risk Prioritization Score</h3>
-        <p>Node criticality <i>R</i><sub>node</sub>(<i>v</i>) combines classifier confidence <i>P</i>(<i>Y</i> = 1 | <b>X</b>), Brandes directed betweenness centrality <i>C<sub>B</sub></i>(<i>v</i>), and MITRE ATT&amp;CK stage weight <i>S</i><sub>mitre</sub> &isin; {{0.20, 0.40, 0.65, 0.85, 1.00}}:</p>
+        <p>Node priority <i>R</i><sub>node</sub>(<i>v</i>) blends detector score <i>P</i>(<i>Y</i> = 1 | <b>X</b>), Brandes directed betweenness centrality <i>C<sub>B</sub></i>(<i>v</i>), and MITRE ATT&amp;CK stage weight <i>S</i><sub>mitre</sub> &isin; {{0.20, 0.40, 0.65, 0.85, 1.00}}:</p>
 
         <div class="eq-row">
             <div class="eq-math">{eq10_svg}</div>
             <div class="eq-label">(10)</div>
         </div>
 
-        <p class="no-indent">Policy weights <i>w</i><sub>1</sub> + <i>w</i><sub>2</sub> + <i>w</i><sub>3</sub> = 1 (defaulting to 0.45, 0.25, 0.30) rank bridge nodes connecting early phishing clicks to lateral movement and exfiltration at the top of the triage queue (Fig. 4). Algorithm 1 lists the full loop.</p>
+        <p class="no-indent">Policy weights <i>w</i><sub>1</sub> + <i>w</i><sub>2</sub> + <i>w</i><sub>3</sub> = 1 (default 0.45, 0.25, 0.30) lift bridge nodes between early phishing clicks, lateral movement, and exfiltration to the top of the SOC queue (Fig. 4). Algorithm 1 lays out the full loop.</p>
 
         <div class="algo-box">
             <div class="algo-title">Algorithm 1: Real-Time URL Scoring &amp; Kill-Chain Correlation</div>
@@ -970,13 +970,13 @@ def build_paper():
         </figure>
 
         <h2>IV. Evaluation &amp; Experimental Results</h2>
-        <p>We evaluated the system on four suites: a synthetic lexical template benchmark, a mixed web corpus checked against unseen OpenPhish feeds, a multi-stage Knowledge Graph trace, and a five-tactic mutation stress test.</p>
+        <p>We ran four experiments against the code before packaging the container: two URL classification suites, one incident graph trace, and one five-tactic mutation stress test.</p>
 
         <h3>A. Dataset Composition &amp; Experimental Setup</h3>
-        <p>All runs used local CPU hardware with Python (<code>scikit-learn</code>, <code>NumPy</code>, <code>Joblib</code>). The controlled lexical suite pairs 5,000 legitimate and 5,000 phishing URLs (75%/25% stratified split) with 1,000 unseen template and institutional links. The multi-source web corpus merges 10,000 balanced URLs from URLhaus, Stamparm Blackbook, and top domains with 80 HTTPS cloud links (<code>.vercel.app</code>, <code>.pages.dev</code>, <code>.netlify.app</code>, <code>.workers.dev</code>, IPFS), evaluated against 300 held-out OpenPhish URLs. For adversarial testing, the five-tactic generator mutates 250 safe and 250 phishing seeds via typosquatting, deep subdomains, character noise, link shorteners, and bogus query parameters.</p>
+        <p>Every test executed locally on CPU hardware in Python (<code>scikit-learn</code>, <code>NumPy</code>, <code>Joblib</code>). Our controlled lexical dataset pairs 5,000 safe URLs with 5,000 phishing URLs on a 75%/25% stratified split, then tests against 1,000 unseen institutional and template links. Next, our multi-source corpus merges 10,000 balanced URLs from URLhaus, Stamparm Blackbook, and top domains with 80 curated HTTPS cloud links (<code>.vercel.app</code>, <code>.pages.dev</code>, <code>.netlify.app</code>, <code>.workers.dev</code>, IPFS), held out against 300 live OpenPhish URLs. For evasion testing, the generator mutates 250 safe and 250 phishing seed URLs with typosquatting, subdomain depth inflation, punctuation noise, shorteners, and bogus query tokens.</p>
 
         <h3>B. Classifier Benchmarking Across Both Data Regimes</h3>
-        <p>On controlled lexical splits, Decision Tree (99.61%) and Random Forest (99.57%) score highest in distribution, then drop to 29.60%–43.50% when templates change. Gaussian Naive Bayes maintains 97.63% in-distribution accuracy and 100.00% captured OOD accuracy at 1.44 KB and 0.0008 ms per URL (Table III, Fig. 5).</p>
+        <p>Controlled templates fool tree models easily. Decision Tree scored 99.61% on the split it saw during training and Random Forest hit 99.57%, yet both sank to 29.60% and 43.50% on unseen URL patterns. Gaussian Naive Bayes behaved differently here. Its in-sample score held at 97.63%, and it reached 100.00% on captured OOD templates at 1.44 KB and 0.0008 ms per URL (Table III, Fig. 5).</p>
 
         <div class="table-block">
             <div class="table-caption">TABLE III<br>Controlled Lexical Benchmark &amp; OOD Template Comparison</div>
@@ -1052,7 +1052,7 @@ def build_paper():
             <div class="table-note">*Selected on controlled lexical benchmark via composite score S<sub>comp</sub> in (4).</div>
         </div>
 
-        <p>Those rankings invert on the 10,080-URL mixed corpus tested against 300 OpenPhish URLs (Table IV, Fig. 6). Because live campaigns reuse valid HTTPS certificates on shared cloud hosts with varied query paths, Gaussian NB's feature-independence assumption falls to 81.59% in-distribution and 29.33% OOD accuracy. Random Forest models those combined splits directly, reaching 99.72% in-distribution accuracy (0.9999 ROC-AUC) and 90.00% live OpenPhish OOD detection (0.9474 OOD F1) in 0.0114 ms per URL.</p>
+        <p>Rankings flip on the 10,080-URL mixed corpus tested against 300 live OpenPhish links (Table IV, Fig. 6). Real phishing campaigns carry valid HTTPS certificates on shared cloud hosts with long paths. That mix breaks Gaussian NB's independence assumption, dragging it down to 81.59% in-sample and 29.33% OOD. Random Forest handles those combined splits directly: it reaches 99.72% in-distribution accuracy (0.9999 ROC-AUC) and 90.00% live OpenPhish OOD detection (0.9474 OOD F1) in 0.0114 ms per URL.</p>
 
         <div class="table-block">
             <div class="table-caption">TABLE IV<br>Multi-Source Corpus (10,080 URLs) vs. 300 OpenPhish OOD</div>
@@ -1141,7 +1141,7 @@ def build_paper():
         </figure>
 
         <h3>C. Knowledge Graph Case Study &amp; Correlation Efficiency</h3>
-        <p>In a 6-event trace (&Delta;<i>t</i> = 1800 s, &tau;<sub>corr</sub> = 0.35) covering an 1140 s APT sequence alongside one unrelated developer GitHub login (<code>E6</code>), Eqs. (9) and (10) generate seven directed edges. Consecutive links <code>E1</code>&rarr;<code>E2</code> (0.890), <code>E2</code>&rarr;<code>E3</code> (0.861), <code>E3</code>&rarr;<code>E4</code> (0.828), and <code>E4</code>&rarr;<code>E5</code> (0.837) group all five intrusion phases into <code>CHAIN-1</code>, while benign event <code>E6</code> stays unlinked at risk score 0.084 (Table V).</p>
+        <p>Look at a 6-event trace (&Delta;<i>t</i> = 1800 s, &tau;<sub>corr</sub> = 0.35) running over an 1140 s APT sequence next to one unrelated GitHub access (<code>E6</code>). Eqs. (9) and (10) add seven directed links. Sequential edges <code>E1</code>&rarr;<code>E2</code> (0.890), <code>E2</code>&rarr;<code>E3</code> (0.861), <code>E3</code>&rarr;<code>E4</code> (0.828), and <code>E4</code>&rarr;<code>E5</code> (0.837) bind all five intrusion phases into <code>CHAIN-1</code>. Benign event <code>E6</code> stays separate with risk score 0.084 (Table V).</p>
 
         <div class="table-block">
             <div class="table-caption">TABLE V<br>Worked Knowledge Graph Correlation Trace (CHAIN-1 &amp; Noise Isolation)</div>
@@ -1216,7 +1216,7 @@ def build_paper():
             </table>
         </div>
 
-        <p>Over broader simulated MITRE ATT&amp;CK traces, single-alert detection catches 58.9% to 81.0% of attack stages by itself. Temporal entity linking raises stage recovery to 96.8%–99.5% within 1.2–2.6 ms (Fig. 7, Table VI).</p>
+        <p>Across broader simulated MITRE ATT&amp;CK traces, single-alert triggers miss parts of the campaign and catch 58.9% to 81.0% of stages on their own. Time-entity graph linking lifts stage recovery to 96.8%–99.5% within 1.2–2.6 ms (Fig. 7, Table VI).</p>
 
         <figure>
             <img class="fig-img" src="{b64_fig7}" alt="Attack Chain Correlation Efficiency">
@@ -1276,7 +1276,7 @@ def build_paper():
         </div>
 
         <h3>D. Adversarial Perturbation Robustness Evaluation</h3>
-        <p>Running every mutation routine in <code>src/robustness_eval.py</code> (seed 42, 500 URLs) tested two un-augmented models: the lexical Logistic Regression baseline and the clean-trained web Random Forest (Fig. 8, Table VII). Lexical Logistic Regression retains 99.0% accuracy on typosquatting, 98.0% on subdomain padding, and 97.2% on character jitter. Heavy query rewrites cause sharper drops. Appending fixed query tokens (<code>?token_auth=...&amp;sec_override=1</code>) or wrapping hosts with <code>bit.ly/short?redirect=</code> overrides clean web-feed splits and pulls Random Forest down to the 50.0% random-guess baseline. Un-augmented lexical weights require query-token normalization and adversarial training examples before handling evasion payloads reliably.</p>
+        <p>Next, we ran every mutation generator inside <code>src/robustness_eval.py</code> (seed 42, 500 URLs) against two clean-trained baselines: lexical Logistic Regression and our multi-source Random Forest (Fig. 8, Table VII). Light mutations barely phase lexical Logistic Regression. It holds 99.0% accuracy under typosquatting, 98.0% under subdomain padding, and 97.2% under character jitter. Query padding hurts much more. Tacking on synthetic query tokens (<code>?token_auth=...&amp;sec_override=1</code>) or wrapping hosts with <code>bit.ly/short?redirect=</code> breaks learned clean-URL splits and knocks Random Forest down to the 50.0% random-guess baseline. Without query normalization and mutated samples in training, clean lexical weights fail under evasion.</p>
 
         <figure>
             <img class="fig-img" src="{b64_fig8}" alt="Five-Tactic Perturbation Robustness">
@@ -1339,7 +1339,7 @@ def build_paper():
         <h2>V. Implementation, Discussion &amp; Threats to Validity</h2>
 
         <h3>A. Live FastAPI SOC Platform &amp; Operational Outcomes</h3>
-        <p>The URL scorer, directional explainer, and temporal graph backend run inside a Dockerized FastAPI service paired with an analyst web UI. Six main HTTP routes handle scoring, correlation, and retraining (Table VIII).</p>
+        <p>All scoring, log-odds explanation, and graph linking modules sit inside a Dockerized FastAPI backend with an analyst UI. Six main endpoints handle live triage, chain correlation, and dataset retraining (Table VIII).</p>
 
         <div class="table-block">
             <div class="table-caption">TABLE VIII<br>Deployed FastAPI Platform Endpoints &amp; Capabilities</div>
@@ -1379,15 +1379,15 @@ def build_paper():
             </table>
         </div>
 
-        <p>Analysts update the classifier on new phishing templates by posting labeled CSV files to <code>POST /api/train/upload</code> or calling <code>POST /api/train/builtin</code>. The loader reads up to 50,000 rows, normalizes mixed labels case-insensitively (for example, <code>phishing</code>/<code>bad</code>/<code>1</code> vs. <code>legitimate</code>/<code>good</code>/<code>0</code>), optionally merges uploads with the 10,080-URL built-in set, ranks all six models on the 300-URL OpenPhish set under Eq. (4), and writes the winning pipeline to <code>model_pipeline.joblib</code>. Helper endpoints (<code>GET /api/dataset/info</code>, <code>GET /api/dataset/sample-csv</code>, <code>GET /api/correlate/sample</code>, <code>GET /health</code>) run inside a <code>python:3.12-slim</code> container.</p>
+        <p>Analysts retrain the classifier on new phishing kits by posting labeled CSV files to <code>POST /api/train/upload</code> or hitting <code>POST /api/train/builtin</code>. Our loader ingests up to 50,000 rows and maps mixed string labels cleanly (for instance, <code>phishing</code>/<code>bad</code>/<code>1</code> vs. <code>legitimate</code>/<code>good</code>/<code>0</code>). It optionally blends uploads with the 10,080-URL built-in corpus, ranks all six models on the 300-URL OpenPhish feed via Eq. (4), and writes the top model out to <code>model_pipeline.joblib</code>. Helper routes (<code>GET /api/dataset/info</code>, <code>GET /api/dataset/sample-csv</code>, <code>GET /api/correlate/sample</code>, <code>GET /health</code>) serve inside a <code>python:3.12-slim</code> container.</p>
 
-        <p>Joining sub-millisecond URL scoring with signed explanations and graph correlation lifts simulated multi-stage detection above 98% mean recall while isolating noise. Running feature extraction in memory lets all six models (100-tree depth-15 Random Forest and Extra Trees, depth-12 Decision Tree, Logistic Regression with <code>max_iter=1000</code>, calibrated Linear SVC, and Gaussian NB on a 75%/25% stratified split) respond within 0.0001–0.0377 ms per URL (Table IV). Our twin evaluations also show when each model applies: Gaussian NB fits tight lexical template distributions (1.44 KB, 0.0008 ms), and Random Forest fits heterogeneous HTTPS cloud feeds (99.72% in-distribution, 90.00% OpenPhish OOD).</p>
+        <p>Combining fast URL scoring with signed explanations and alert correlation raises simulated multi-stage detection above 98% mean recall and filters out unrelated traffic. Because feature extraction stays in memory, all six classifiers (100-tree depth-15 Random Forest and Extra Trees, depth-12 Decision Tree, Logistic Regression with <code>max_iter=1000</code>, calibrated Linear SVC, and Gaussian NB on a 75%/25% stratified split) finish in 0.0001–0.0377 ms per URL (Table IV). Our two benchmarks also settle model choice clearly: Gaussian NB works best on uniform lexical templates (1.44 KB, 0.0008 ms), yet Random Forest wins on messy HTTPS cloud traffic (99.72% clean, 90.00% OpenPhish OOD).</p>
 
         <h3>B. Limitations &amp; Threats to Validity</h3>
-        <p>Four boundaries limit how far these measurements generalize. Controlled template recall reaches 100.00% OOD because synthetic templates differ starkly from safe domains, whereas live OpenPhish links mixing valid TLS certificates onto shared cloud hosts lower clean-trained Random Forest recall to 90.00%. Aggressive URL stuffing in Table VII also cuts both un-augmented models down to 50.0% until perturbed samples are added to training. Multi-stage correlation rates in Table VI measure simulated MITRE ATT&amp;CK traces rather than production SIEM telemetry, so LANL or CICIDS validation remains open. Pure string parsing also cannot inspect landing pages served after hidden HTTP redirects from compromised legitimate sites.</p>
+        <p>Four practical caveats bound these results. Controlled template recall hits 100.00% OOD because synthetic templates differ visibly from safe domains. Once live OpenPhish links mix valid TLS certificates onto shared cloud hosts, clean-trained Random Forest recall drops to 90.00%. Table VII also reveals clear weakness against URL stuffing: query injection and shorteners push both clean-trained models down to 50.0% until mutated links enter training. Next, Table VI reflects simulated MITRE ATT&amp;CK traces rather than production SOC traffic, so LANL or CICIDS validation remains open. Last, pure URL string checks cannot inspect landing pages hidden behind silent HTTP redirects from compromised domains.</p>
 
         <h2>VI. Conclusion &amp; Future Work</h2>
-        <p>Combining a 26-feature URL parser, six supervised classifiers, signed log-odds attributions, and a temporal Knowledge Graph lets SOC analysts triage phishing links and multi-stage host alerts without external DNS or WHOIS calls. Across controlled and 10,080-URL mixed corpora, composite selection achieves 0.0008–0.0114 ms per-URL scoring and 90.00%–100.00% OOD detection, while temporal entity linking brings simulated stage recovery to 96.8%–99.5%. Future updates will evaluate adversarial query training mixes, selective HTTP redirect inspection, and GNN-based scorers on enterprise SIEM logs.</p>
+        <p>Putting a 26-feature URL parser, six fast classifiers, signed log-odds checks, and a sliding-window Knowledge Graph into one pipeline lets SOC analysts score links and trace multi-stage intrusions without waiting for WHOIS or DNS. Across controlled and 10,080-URL mixed datasets, composite selection reaches 0.0008–0.0114 ms per-URL inference and 90.00%–100.00% OOD detection. Temporal entity linking brings simulated stage recovery up to 96.8%–99.5%. Next work targets adversarial query training mixes, careful HTTP redirect checks, and GNN scoring over enterprise SIEM logs.</p>
 
         <h2>References</h2>
         <div class="references">
