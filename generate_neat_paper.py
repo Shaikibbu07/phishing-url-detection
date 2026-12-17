@@ -723,10 +723,10 @@ def build_paper():
         <p>Once an alert fires, SOC teams run into a second snag inside SIEM and IDS consoles [2]. Tools log raw events without context. A port sweep at the firewall, a clicked phishing URL, and an odd <code>sudo</code> call on a workstation show up as three disconnected rows. Staff must tie those clues together manually across noisy tables [3].</p>
         <p>External enrichment slows triage down as well. Filters that issue live WHOIS requests, active DNS queries, or headless browser renders stall for seconds per URL and fail if the scam domain already went offline. Our Python platform skips external lookups and ties four modules into one service:</p>
         <ul>
-            <li>We extract 26 character counts, host flags, path hints, and Shannon entropy straight from raw URL strings in under a millisecond with no network requests.</li>
-            <li>We benchmark six classifiers on both synthetic lexical templates and a 10,080-URL mixed corpus tested against 300 unseen OpenPhish links, tracking why the best model changes on HTTPS cloud hosts.</li>
-            <li>We mix corpus-level tree split weights with signed leave-one-out log-odds deltas per alert so safe signals keep negative scores instead of marking HTTPS URLs risky.</li>
-            <li>We connect related warnings inside a sliding-window Knowledge Graph scored with Brandes centrality inside a Dockerized FastAPI UI that supports CSV upload retraining and five-tactic mutation audits.</li>
+            <li>An in-memory parser pulls 26 lexical counts, host flags, path cues, and Shannon entropy from each raw URL in under a millisecond.</li>
+            <li>Dual-regime tests pit six classifiers against controlled lexical templates and a 10,080-URL mixed corpus evaluated on 300 OpenPhish links, showing why the winner changes when scams abuse HTTPS cloud hosts.</li>
+            <li>Each alert gets a signed leave-one-out log-odds explanation next to global tree split scores. Safe features such as HTTPS stay negative rather than showing up as risk.</li>
+            <li>A sliding-window Knowledge Graph ranked with Brandes centrality groups related events in a Dockerized FastAPI web app, where analysts can also upload CSV training data and run five-tactic mutation checks.</li>
         </ul>
 
         <figure>
